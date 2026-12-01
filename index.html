@@ -3505,12 +3505,58 @@ function formularioGenerico(indice, base){
     return `<div class="campo ${c.ancho?'ancho':''}"><label>${esc(c.etiqueta)}${c.requerido?' *':''}</label>${ctrl}</div>`;
   };
   if(esAlimentForm){
-    // Fecha va sola en su propia fila; el resto de los cajetines queda en una sola fila debajo
-    const [campoFecha, ...resto] = campos;
+    // Fecha va sola en su propia fila; el resto de los cajetines queda en una sola fila debajo.
+    // Procedencia y Número de pila se arman igual que en "Registrar pila" (cajetín con las
+    // procedencias + "Otro…", y botones de sugerencia para Número de pila según la procedencia
+    // elegida), para que también estén disponibles al editar un registro existente.
+    const [campoFecha, campoProc, campoPila, ...resto] = campos;
+    const procActual = String(d.procedencia || '').trim();
+    const opcionesProc = [...PROCEDENCIAS.map(p=>p.nombre), ...PROCEDENCIAS_ALIMENT_EXTRA];
+    const procConocida = opcionesProc.includes(procActual);
+    const campoProcHtml = `<div class="campo"><label>${esc(campoProc.etiqueta)} *</label>
+      <select name="procedencia" required>
+        <option value=""></option>
+        ${opcionesProc.map(n=>`<option ${procActual===n?'selected':''}>${esc(n)}</option>`).join('')}
+        <option value="__otro__" ${procActual && !procConocida ? 'selected' : ''}>Otro…</option>
+      </select>
+      <input name="procedenciaOtro" placeholder="Escriba la procedencia" value="${procActual && !procConocida ? esc(procActual) : ''}"
+        style="${procActual && !procConocida ? '' : 'display:none;'} margin-top:6px"></div>`;
+    const campoPilaHtml = `<div class="campo"><label>${esc(campoPila.etiqueta)} *</label>
+      <div class="sugerencias-pila" style="display:none; gap:6px; flex-wrap:wrap; margin-bottom:6px"></div>
+      <input name="codigoPatio" value="${esc(d.codigoPatio ?? '')}" required></div>`;
     $('#form-cuerpo').innerHTML = '<div class="campos-alimentacion">' +
       '<div class="rejilla" style="grid-template-columns:240px; margin-bottom:14px">' + renderCampo(campoFecha) + '</div>' +
-      '<div class="rejilla rejilla-lineal">' + resto.map(renderCampo).join('') + '</div>' +
+      '<div class="rejilla rejilla-lineal">' + campoProcHtml + campoPilaHtml + resto.map(renderCampo).join('') + '</div>' +
       '</div>';
+
+    const selProc = $('#form-cuerpo [name=procedencia]');
+    const actualizarSugerenciasPilaEdit = () => {
+      const sugerencias = $('#form-cuerpo .sugerencias-pila');
+      const textos = SUGERENCIAS_PILA_ALIMENT[selProc.value];
+      if(textos){
+        sugerencias.innerHTML = textos.map(t=>
+          `<button type="button" class="mini sugerir-pila" data-texto="${esc(t)}">${esc(t.trim())}</button>`).join('');
+        sugerencias.style.display = 'flex';
+      }else{
+        sugerencias.innerHTML = '';
+        sugerencias.style.display = 'none';
+      }
+    };
+    selProc.addEventListener('change', ()=>{
+      const otro = $('#form-cuerpo [name=procedenciaOtro]');
+      const esOtro = selProc.value === '__otro__';
+      otro.style.display = esOtro ? '' : 'none';
+      if(esOtro) otro.focus(); else otro.value = '';
+      actualizarSugerenciasPilaEdit();
+    });
+    actualizarSugerenciasPilaEdit();
+    $('#form-cuerpo').addEventListener('click', e=>{
+      const boton = e.target.closest('.sugerir-pila');
+      if(!boton) return;
+      const input = $('#form-cuerpo [name=codigoPatio]');
+      input.value = boton.dataset.texto;
+      input.focus();
+    });
   }else{
     $('#form-cuerpo').innerHTML = '<div class="rejilla">' + campos.map(renderCampo).join('') + '</div>';
   }
@@ -4051,6 +4097,9 @@ $('#formulario').addEventListener('submit', async e=>{
     MODULOS[ESTADO.modulo].campos.forEach(c => r[c.id] = (fd.get(c.id)||'').toString().trim());
     if(ESTADO.modulo === 'alimentacion'){
       r.linea = ESTADO.linea;
+      // "Otro…" en el cajetín de Procedencia: se guarda el texto escrito a mano, no el valor
+      // literal "__otro__" de la opción elegida
+      if(r.procedencia === '__otro__') r.procedencia = (fd.get('procedenciaOtro')||'').toString().trim();
       // misma advertencia/normalización de nombres de pila que en Muestreo en Patio: las pilas
       // "Mezcla N" deben escribirse como "Arrime mezcla N" (Pequeña Minería), y las numéricas de
       // Mina Colombia deben especificar si son "Rampa N" o "Skip N"
