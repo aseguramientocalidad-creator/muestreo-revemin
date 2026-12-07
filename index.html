@@ -704,6 +704,7 @@
 
 <section class="modulo" id="modulo">
   <div class="barra">
+    <button type="button" class="proc-btn" id="btn-volver-modulo">&larr; Volver</button>
     <div>
       <div class="titulo" id="mod-titulo"></div>
       <div class="sub" id="mod-sub"></div>
@@ -1910,6 +1911,7 @@ function abrirPuntualesProceso(puntoCod){
 }
 
 $('#btn-puntuales').addEventListener('click', abrirPuntualesParametros);
+$('#btn-volver-modulo').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-puntos').addEventListener('click', ()=>{
   $('#menu-puntuales-puntos').style.display = 'none';
