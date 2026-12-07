@@ -1903,15 +1903,27 @@ function abrirPuntualesPuntos(paramKey){
   $('#menu-puntuales-puntos').style.display = '';
 }
 
+let VINO_DE_PUNTUALES = false;
+
 function abrirPuntualesProceso(puntoCod){
   ESTADO.punto = puntoCod;
   ESTADO.parametroProceso = PUNTUALES_PARAM_ACTUAL;
+  VINO_DE_PUNTUALES = true;
   $('#menu-puntuales-puntos').style.display = 'none';
   abrir('proceso');
 }
 
-$('#btn-puntuales').addEventListener('click', abrirPuntualesParametros);
-$('#btn-volver-modulo').addEventListener('click', volverAlMenu);
+function volverDesdeModulo(){
+  if(VINO_DE_PUNTUALES && ESTADO.modulo === 'proceso'){
+    $('#modulo').classList.remove('activo');
+    abrirPuntualesPuntos(PUNTUALES_PARAM_ACTUAL);
+    return;
+  }
+  volverAlMenu();
+}
+
+$('#btn-puntuales').addEventListener('click', ()=>{ VINO_DE_PUNTUALES = false; abrirPuntualesParametros(); });
+$('#btn-volver-modulo').addEventListener('click', volverDesdeModulo);
 $('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-puntos').addEventListener('click', ()=>{
   $('#menu-puntuales-puntos').style.display = 'none';
