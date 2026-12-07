@@ -4842,7 +4842,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes){
   for(let d = 1; d <= lastDay; d++){
     g += `<text x="${px(d).toFixed(1)}" y="${H - mB + 18}" text-anchor="middle" font-size="10" fill="#5F5E5A">${d}</text>`;
   }
-  g += `<text x="${(mL + (W - mR)) / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">FECHA</text>`;
+  g += `<text x="${(mL + (W - mR)) / 2}" y="${H - mB + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">FECHA</text>`;
   g += `<text x="16" y="${(mT + (H - mT - mB) / 2)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A" transform="rotate(-90 16 ${(mT + (H - mT - mB) / 2)})">Au (mg/L)</text>`;
 
   // líneas de referencia fijas
@@ -4872,7 +4872,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes){
   g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(MESES_HIST[mes])} ${anio}</text>`;
 
   // leyenda, centrada horizontalmente en el gráfico
-  const ly = H - 30;
+  const ly = H - 10;
   const anchoItem = 150;
   const inicioLeyenda = (W - anchoItem * 3) / 2;
   const x0 = inicioLeyenda, x1 = inicioLeyenda + anchoItem, x2 = inicioLeyenda + anchoItem * 2;
