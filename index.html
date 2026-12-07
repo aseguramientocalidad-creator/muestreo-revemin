@@ -698,8 +698,6 @@
 <main class="menu" id="menu-puntuales-puntos" style="display:none">
   <div class="banda">
     <button type="button" class="proc-btn" id="volver-puntuales-puntos" style="margin-bottom:14px">&larr; Volver</button>
-    <h1 id="titulo-puntuales-puntos">PUNTUALES</h1>
-    <h2>Seleccione el punto de muestreo</h2>
   </div>
   <div class="tablero" id="tablero-puntuales-puntos"></div>
 </main>
@@ -1893,7 +1891,6 @@ function abrirPuntualesParametros(){
 function abrirPuntualesPuntos(paramKey){
   PUNTUALES_PARAM_ACTUAL = paramKey;
   const p = PUNTUALES_MENU.find(x => x.k === paramKey);
-  $('#titulo-puntuales-puntos').textContent = `PUNTUALES — ${p.texto}`;
   const cont = $('#tablero-puntuales-puntos');
   cont.innerHTML = PUNTOS.map(pt => `
     <button type="button" class="caja caja-punto" style="background:${p.color}" data-punto="${esc(pt.cod)}">
