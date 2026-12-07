@@ -1876,14 +1876,27 @@ function volverAlMenu(){
 /* ---------- submenú PUNTUALES: parámetro -> punto de muestreo -> módulo "proceso" filtrado ---------- */
 let PUNTUALES_PARAM_ACTUAL = null;
 
+// Colores por punto de muestreo (equipo), uno distinto por botón.
+const PUNTOS_COLOR = {
+  'R-080':     '#546E7A',  // Molienda
+  'R-069-068': '#0F6E56',  // Flujo Hidrociclón (sobreflujo)
+  'Pre-Lix':   '#6B5FBF',  // Pre-Lix 2
+  'CIL-1':     '#3B6D11',  // CIL-1
+  'CIL-4':     '#8A6A12',  // CIL-4
+  'CIP-1':     '#C8496A',  // CIP-1
+  'R-075-074': '#1E2A38',  // Cola CIP
+  'R-067':     '#185FA5',  // Espesador
+  'R-070':     '#993C1D',  // Descarga CIC
+};
+
 function pintarTableroParametrosPuntuales(){
   const cont = $('#tablero-puntuales-parametros');
-  cont.innerHTML = PUNTUALES_MENU.map(p => `
-    <button type="button" class="caja caja-parametro" style="background:${p.color}" data-param="${p.k}">
-      <span class="caja-texto">${esc(p.texto)}</span>
+  cont.innerHTML = PUNTOS.map(p => `
+    <button type="button" class="caja caja-parametro" style="background:${PUNTOS_COLOR[p.cod] || '#546E7A'}" data-punto-principal="${esc(p.cod)}">
+      <span class="caja-texto">${esc(p.nom)}</span>
     </button>`).join('');
-  cont.querySelectorAll('[data-param]').forEach(b =>
-    b.addEventListener('click', ()=> abrirPuntualesPuntos(b.dataset.param)));
+  cont.querySelectorAll('[data-punto-principal]').forEach(b =>
+    b.addEventListener('click', ()=> abrirPuntualesDetallePunto(b.dataset.puntoPrincipal)));
 }
 
 function abrirPuntualesParametros(){
@@ -1893,40 +1906,23 @@ function abrirPuntualesParametros(){
   pintarTableroParametrosPuntuales();
 }
 
-function abrirPuntualesPuntos(paramKey){
-  PUNTUALES_PARAM_ACTUAL = paramKey;
-  const p = PUNTUALES_MENU.find(x => x.k === paramKey);
+// Pantalla del punto elegido: todavía sin opciones dentro (se agregan en un paso
+// posterior); solo deja el punto seleccionado y la navegación lista.
+function abrirPuntualesDetallePunto(puntoCod){
+  PUNTUALES_PUNTO_ACTUAL = puntoCod;
   const cont = $('#tablero-puntuales-puntos');
-  cont.innerHTML = PUNTOS.map(pt => `
-    <button type="button" class="caja caja-punto" style="background:${p.color}" data-punto="${esc(pt.cod)}">
-      <span class="caja-texto">${esc(pt.nom)}</span>
-    </button>`).join('');
-  cont.querySelectorAll('[data-punto]').forEach(b =>
-    b.addEventListener('click', ()=> abrirPuntualesProceso(b.dataset.punto)));
+  cont.innerHTML = '';
   $('#menu-puntuales-parametros').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = '';
 }
 
-let VINO_DE_PUNTUALES = false;
-
-function abrirPuntualesProceso(puntoCod){
-  ESTADO.punto = puntoCod;
-  ESTADO.parametroProceso = PUNTUALES_PARAM_ACTUAL;
-  VINO_DE_PUNTUALES = true;
-  $('#menu-puntuales-puntos').style.display = 'none';
-  abrir('proceso');
-}
+let PUNTUALES_PUNTO_ACTUAL = null;
 
 function volverDesdeModulo(){
-  if(VINO_DE_PUNTUALES && ESTADO.modulo === 'proceso'){
-    $('#modulo').classList.remove('activo');
-    abrirPuntualesPuntos(PUNTUALES_PARAM_ACTUAL);
-    return;
-  }
   volverAlMenu();
 }
 
-$('#btn-puntuales').addEventListener('click', ()=>{ VINO_DE_PUNTUALES = false; abrirPuntualesParametros(); });
+$('#btn-puntuales').addEventListener('click', abrirPuntualesParametros);
 $('#btn-volver-modulo').addEventListener('click', volverDesdeModulo);
 $('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-puntos').addEventListener('click', ()=>{
