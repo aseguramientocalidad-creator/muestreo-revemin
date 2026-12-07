@@ -702,6 +702,13 @@
   <div class="tablero" id="tablero-puntuales-puntos"></div>
 </main>
 
+<main class="menu" id="menu-puntuales-detalle" style="display:none">
+  <div class="banda">
+    <button type="button" class="proc-btn" id="volver-puntuales-detalle" style="margin-bottom:14px">&larr; Volver</button>
+  </div>
+  <div class="tablero" id="tablero-puntuales-detalle"></div>
+</main>
+
 <section class="modulo" id="modulo">
   <div class="barra">
     <button type="button" class="proc-btn" id="btn-volver-modulo">&larr; Volver</button>
@@ -1880,6 +1887,7 @@ function volverAlMenu(){
   $('#modulo-stock-patio')?.classList.remove('activo');
   $('#menu-puntuales-parametros').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-detalle').style.display = 'none';
   $('#menu').style.display=''; ESTADO.modulo=null; actualizarConteos();
   document.querySelectorAll('#sidebar [data-sidebar-item]').forEach(b => b.classList.remove('activo'));
   $('#sidebar [data-sidebar-abrir="menu"]').classList.add('activo');
@@ -1913,34 +1921,68 @@ const PUNTOS_COLOR = {
   'R-070':     '#993C1D',  // Descarga CIC
 };
 
+// Los 14 tanques CIL/CIP se agrupan bajo dos botones; el resto de los puntos
+// quedan sueltos en el primer nivel.
+const GRUPOS_PUNTUALES = [
+  {id:'cil', texto:'TANQUES CIL', color:'#3B6D11', miembros: PUNTOS.filter(p => p.cod.startsWith('CIL-'))},
+  {id:'cip', texto:'TANQUES CIP', color:'#C8496A', miembros: PUNTOS.filter(p => p.cod.startsWith('CIP-'))},
+];
+const PUNTOS_SUELTOS = PUNTOS.filter(p => !p.cod.startsWith('CIL-') && !p.cod.startsWith('CIP-'));
+
 function pintarTableroParametrosPuntuales(){
   const cont = $('#tablero-puntuales-parametros');
-  cont.innerHTML = PUNTOS.map(p => `
+  const botonesSueltos = PUNTOS_SUELTOS.map(p => `
     <button type="button" class="caja caja-parametro" style="background:${PUNTOS_COLOR[p.cod] || '#546E7A'}" data-punto-principal="${esc(p.cod)}">
       <span class="caja-texto">${esc(p.nom)}</span>
     </button>`).join('');
+  const botonesGrupo = GRUPOS_PUNTUALES.map(g => `
+    <button type="button" class="caja caja-parametro" style="background:${g.color}" data-grupo-puntual="${g.id}">
+      <span class="caja-texto">${esc(g.texto)}</span>
+    </button>`).join('');
+  cont.innerHTML = botonesSueltos + botonesGrupo;
   cont.querySelectorAll('[data-punto-principal]').forEach(b =>
-    b.addEventListener('click', ()=> abrirPuntualesDetallePunto(b.dataset.puntoPrincipal)));
+    b.addEventListener('click', ()=> abrirPuntualesDetallePunto(b.dataset.puntoPrincipal, 'principal')));
+  cont.querySelectorAll('[data-grupo-puntual]').forEach(b =>
+    b.addEventListener('click', ()=> abrirPuntualesGrupo(b.dataset.grupoPuntual)));
 }
 
 function abrirPuntualesParametros(){
   $('#menu').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-detalle').style.display = 'none';
   $('#menu-puntuales-parametros').style.display = '';
   pintarTableroParametrosPuntuales();
 }
 
-// Pantalla del punto elegido: todavía sin opciones dentro (se agregan en un paso
-// posterior); solo deja el punto seleccionado y la navegación lista.
-function abrirPuntualesDetallePunto(puntoCod){
-  PUNTUALES_PUNTO_ACTUAL = puntoCod;
+// Lista de tanques de un grupo (CIL o CIP).
+function abrirPuntualesGrupo(grupoId){
+  const g = GRUPOS_PUNTUALES.find(x => x.id === grupoId);
   const cont = $('#tablero-puntuales-puntos');
-  cont.innerHTML = '';
+  cont.innerHTML = g.miembros.map(p => `
+    <button type="button" class="caja caja-punto" style="background:${PUNTOS_COLOR[p.cod] || g.color}" data-punto="${esc(p.cod)}">
+      <span class="caja-texto">${esc(p.nom)}</span>
+    </button>`).join('');
+  cont.querySelectorAll('[data-punto]').forEach(b =>
+    b.addEventListener('click', ()=> abrirPuntualesDetallePunto(b.dataset.punto, 'grupo')));
   $('#menu-puntuales-parametros').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = '';
 }
 
+// Pantalla del punto elegido: todavía sin opciones dentro (se agregan en un paso
+// posterior); solo deja el punto seleccionado y la navegación lista. "origen" dice
+// a qué pantalla debe volver el botón Volver: el menú principal de PUNTUALES, o la
+// lista de tanques del grupo (CIL/CIP) de donde vino.
 let PUNTUALES_PUNTO_ACTUAL = null;
+let PUNTUALES_ORIGEN_DETALLE = null;
+
+function abrirPuntualesDetallePunto(puntoCod, origen){
+  PUNTUALES_PUNTO_ACTUAL = puntoCod;
+  PUNTUALES_ORIGEN_DETALLE = origen;
+  $('#tablero-puntuales-detalle').innerHTML = '';
+  $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-detalle').style.display = '';
+}
 
 function volverDesdeModulo(){
   volverAlMenu();
@@ -1952,6 +1994,14 @@ $('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-puntos').addEventListener('click', ()=>{
   $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu-puntuales-parametros').style.display = '';
+});
+$('#volver-puntuales-detalle').addEventListener('click', ()=>{
+  $('#menu-puntuales-detalle').style.display = 'none';
+  if(PUNTUALES_ORIGEN_DETALLE === 'grupo'){
+    $('#menu-puntuales-puntos').style.display = '';
+  }else{
+    $('#menu-puntuales-parametros').style.display = '';
+  }
 });
 
 async function abrir(nombre){
@@ -6040,6 +6090,7 @@ function cerrarPantallasSidebar(){
   $('#menu').style.display = 'none';
   $('#menu-puntuales-parametros').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-detalle').style.display = 'none';
   $('#modulo').classList.remove('activo');
   $('#modulo-informe-diario').classList.remove('activo');
   $('#modulo-stock-patio').classList.remove('activo');
