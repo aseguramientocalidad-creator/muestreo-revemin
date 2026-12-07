@@ -1079,12 +1079,19 @@ function valorColumna(c, r){
 const colAliment = id => COLS_ALIMENTACION.find(c => c.id === id);
 
 const PUNTOS = [
+  {cod:'M3',         nom:'MOLINO 3'},
   {cod:'R-080',      nom:'MOLIENDA'},
   {cod:'R-069-068',  nom:'FLUJO HIDROCICLÓN'},
   {cod:'Pre-Lix',    nom:'PRE-LIX 2'},
   {cod:'CIL-1',      nom:'CIL-1'},
+  {cod:'CIL-2',      nom:'CIL-2'},
+  {cod:'CIL-3',      nom:'CIL-3'},
   {cod:'CIL-4',      nom:'CIL-4'},
   {cod:'CIP-1',      nom:'CIP-1'},
+  {cod:'CIP-3',      nom:'CIP-3'},
+  {cod:'CIP-5',      nom:'CIP-5'},
+  {cod:'CIP-8',      nom:'CIP-8'},
+  {cod:'CIP-10',     nom:'CIP-10'},
   {cod:'R-075-074',  nom:'COLA CIP'},
   {cod:'R-067',      nom:'ESPESADOR'},
   {cod:'R-070',      nom:'DESCARGA CIC'}
@@ -1878,12 +1885,19 @@ let PUNTUALES_PARAM_ACTUAL = null;
 
 // Colores por punto de muestreo (equipo), uno distinto por botón.
 const PUNTOS_COLOR = {
+  'M3':        '#795548',  // Molino 3
   'R-080':     '#546E7A',  // Molienda
   'R-069-068': '#0F6E56',  // Flujo Hidrociclón (sobreflujo)
   'Pre-Lix':   '#6B5FBF',  // Pre-Lix 2
   'CIL-1':     '#3B6D11',  // CIL-1
+  'CIL-2':     '#4C7A14',  // CIL-2
+  'CIL-3':     '#5E8C1B',  // CIL-3
   'CIL-4':     '#8A6A12',  // CIL-4
   'CIP-1':     '#C8496A',  // CIP-1
+  'CIP-3':     '#A8355A',  // CIP-3
+  'CIP-5':     '#8C2F6B',  // CIP-5
+  'CIP-8':     '#B5652E',  // CIP-8
+  'CIP-10':    '#C77D1E',  // CIP-10
   'R-075-074': '#1E2A38',  // Cola CIP
   'R-067':     '#185FA5',  // Espesador
   'R-070':     '#993C1D',  // Descarga CIC
