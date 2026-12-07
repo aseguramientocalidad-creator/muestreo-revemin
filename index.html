@@ -4815,6 +4815,74 @@ function pintarProcesoGraficos(){
 
 /* ---------- Histórico Cola CIP (mayo en adelante): hora a hora, promedio diario y
    promedio mensual, tal como se usó en el análisis de Oro en Solución - Cola CIP. ---------- */
+// Carta de control con límites fijos (0.05 objetivo / 0.08 tolerable / 0.10 alarma),
+// igual estilo que el análisis de control estadístico de Oro en Solución - Cola CIP:
+// línea azul marino conectando los promedios diarios, puntos coloreados según la zona
+// en que cae cada día, eje X por número de día del mes completo (no solo los días con dato).
+function svgCartaControlColaCIP(diasNum, vals, anio, mes){
+  const TARGET = 0.05, TOLERABLE = 0.08, ALARM = 0.10;
+  const NAVY = '#1E2A38', GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000', BLUE = '#2E75B6';
+  const lastDay = new Date(anio, mes, 0).getDate();
+
+  const W = 1180, H = 420, mL = 60, mR = 20, mT = 50, mB = 70;
+  const ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([ALARM])) * 1.25 / 0.02) * 0.02);
+  const ymin = 0;
+  const px = d => mL + (d - 1) * (W - mL - mR) / Math.max(1, lastDay - 1);
+  const py = v => mT + (H - mT - mB) * (1 - (v - ymin) / (ymax - ymin));
+
+  let g = '';
+  // grilla y eje Y
+  const pasoY = 0.02;
+  for(let v = ymin; v <= ymax + 1e-9; v += pasoY){
+    const y = py(v);
+    g += `<line x1="${mL}" y1="${y.toFixed(1)}" x2="${W - mR}" y2="${y.toFixed(1)}" stroke="#E6E6E2" stroke-width="1"/>`;
+    g += `<text x="${mL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#5F5E5A">${v.toFixed(3)}</text>`;
+  }
+  // eje X: un tick por cada día del mes
+  for(let d = 1; d <= lastDay; d++){
+    g += `<text x="${px(d).toFixed(1)}" y="${H - mB + 18}" text-anchor="middle" font-size="10" fill="#5F5E5A">${d}</text>`;
+  }
+  g += `<text x="${(mL + (W - mR)) / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">FECHA</text>`;
+  g += `<text x="16" y="${(mT + (H - mT - mB) / 2)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A" transform="rotate(-90 16 ${(mT + (H - mT - mB) / 2)})">Au (mg/L)</text>`;
+
+  // líneas de referencia fijas
+  const refLinea = (v, color, dash) => `<line x1="${mL}" y1="${py(v).toFixed(1)}" x2="${W - mR}" y2="${py(v).toFixed(1)}" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+  g += refLinea(TARGET, GREEN, null);
+  g += refLinea(TOLERABLE, ORANGE, '7,5');
+  g += refLinea(ALARM, RED, '7,5');
+
+  // línea de datos (conecta los días con dato, respetando su posición real en el eje X)
+  let d = '', primero = true;
+  diasNum.forEach((dia, i)=>{
+    const v = vals[i];
+    d += (primero ? 'M ' : 'L ') + px(dia).toFixed(1) + ' ' + py(v).toFixed(1) + ' ';
+    primero = false;
+  });
+  g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/>`;
+
+  // puntos coloreados según la zona
+  diasNum.forEach((dia, i)=>{
+    const v = vals[i];
+    const color = v > ALARM ? RED : (v > TOLERABLE ? ORANGE : BLUE);
+    g += `<circle cx="${px(dia).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
+  });
+
+  // título
+  g += `<text x="${W / 2}" y="20" text-anchor="middle" font-size="16" font-weight="bold" fill="#1A1A1A">Oro en Solución - Cola CIP</text>`;
+  g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(MESES_HIST[mes])} ${anio}</text>`;
+
+  // leyenda
+  const ly = H - 30;
+  g += `<line x1="${mL}" y1="${ly}" x2="${mL + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
+  g += `<text x="${mL + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${mL + 140}" y1="${ly}" x2="${mL + 168}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${mL + 174}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${mL + 290}" y1="${ly}" x2="${mL + 318}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${mL + 324}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} mg/L</text>`;
+
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
+}
+
 function pintarColaCipHistorico(){
   const zona = $('#zona-tabla');
   const porMes = {};
@@ -4839,6 +4907,9 @@ function pintarColaCipHistorico(){
   const dias = porMes[ESTADO.mesHistorico].slice().sort((a, b) => a.f.localeCompare(b.f));
   const promediosDiarios = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
   const nombreMes = MESES_HIST[parseInt(ESTADO.mesHistorico.slice(5, 7), 10)];
+  const anioMes = parseInt(ESTADO.mesHistorico.slice(0, 4), 10);
+  const mesMes = parseInt(ESTADO.mesHistorico.slice(5, 7), 10);
+  const diasDelMesNum = dias.map(d => parseInt(d.f.slice(8, 10), 10));
 
   // Sección 1: datos diarios desglosados por hora (etiqueta de hora real solo cuando el
   // día tiene las 12 lecturas completas; si el día está incompleto se listan igual, sin
@@ -4852,29 +4923,33 @@ function pintarColaCipHistorico(){
       <tr>${th}</tr></thead><tbody><tr>${td}</tr></tbody></table>`;
   }).join('');
 
-  // Sección 2: solo los promedios diarios (los mismos puntos que se grafican).
-  const labels = dias.map(d => d.f.slice(8, 10) + '/' + d.f.slice(5, 7));
-  const graficoDiario = svgLinea(labels, promediosDiarios, '#C8496A', 3);
+  // Sección 2: solo los promedios diarios (los mismos puntos que se grafican), en la
+  // misma carta de control (líneas fijas 0.05/0.08/0.10) usada en el análisis mensual.
+  const graficoDiario = svgCartaControlColaCIP(diasDelMesNum, promediosDiarios, anioMes, mesMes);
   const filasPromedios = dias.map((d, i) => `<tr><td>${esc(fechaLegible(d.f))}</td><td>${d.v.length}</td>
     <td>${promediosDiarios[i].toFixed(3)}</td></tr>`).join('');
 
   // Resumen: promedio mensual a partir de los promedios diarios (misma metodología
   // usada en el análisis de control estadístico del proceso).
   const eMes = estad(promediosDiarios);
+  const colorCV = eMes.cv > 40 ? '#C00000' : '#2E7D32';
 
   zona.innerHTML = `<div class="rotulo">ORO EN SOLUCIÓN — COLA CIP (HISTÓRICO)<small>R-075-074 — Planta Revemin PIM II</small></div>` +
     selectorMeses +
     `<div class="fase">${esc(nombreMes.toUpperCase())} 2026 — Datos diarios desglosados por hora (mg/L)</div>` +
     htmlHoras +
     `<div class="fase">${esc(nombreMes.toUpperCase())} 2026 — Promedios diarios</div>` +
-    `<div class="graf" style="max-width:720px; margin-bottom:18px"><h4>Promedio diario Au en solución (mg/L)</h4>${graficoDiario}</div>` +
+    `<div style="max-width:1180px; margin-bottom:18px">${graficoDiario}</div>` +
     `<table class="patio" style="margin-bottom:26px"><thead><tr><th>FECHA</th><th>N° LECTURAS</th><th>PROMEDIO (mg/L)</th></tr></thead>
      <tbody>${filasPromedios}</tbody></table>` +
     `<div class="fase">${esc(nombreMes.toUpperCase())} 2026 — Promedio mensual</div>` +
-    `<table class="patio" style="margin-bottom:26px"><thead><tr>
-      <th>N° DÍAS</th><th>PROMEDIO (mg/L)</th><th>MÍNIMO (mg/L)</th><th>MÁXIMO (mg/L)</th><th>DESV. EST.</th><th>%CV</th></tr></thead>
-      <tbody><tr><td>${eMes.n}</td><td>${fmt(eMes.media, 3)}</td><td>${fmt(eMes.min, 3)}</td>
-      <td>${fmt(eMes.max, 3)}</td><td>${fmt(eMes.sd, 3)}</td><td>${fmt(eMes.cv, 1)}</td></tr></tbody></table>`;
+    `<table class="patio" style="max-width:900px; margin-bottom:26px"><thead><tr>
+      <th style="background:#C3D6E0; color:#1A1A1A">Promedio (mg/L)</th>
+      <th style="background:#C3D6E0; color:#1A1A1A">Mínimo (mg/L)</th>
+      <th style="background:#C3D6E0; color:#1A1A1A">Máximo (mg/L)</th>
+      <th style="background:#C3D6E0; color:#1A1A1A">%CV</th></tr></thead>
+      <tbody><tr><td>${fmt(eMes.media, 3)}</td><td>${fmt(eMes.min, 3)}</td>
+      <td>${fmt(eMes.max, 3)}</td><td style="color:${colorCV}; font-weight:bold">${fmt(eMes.cv, 1)}</td></tr></tbody></table>`;
 
   zona.querySelectorAll('[data-mes-hist]').forEach(b =>
     b.addEventListener('click', ()=>{ ESTADO.mesHistorico = b.dataset.mesHist; pintar(); }));
