@@ -106,6 +106,8 @@
   .caja-texto{letter-spacing:.3px}
   .caja-patio{background:linear-gradient(135deg,#8E54E9,#4776E6)}
   .caja-alimentacion{background:linear-gradient(135deg,#F7971E,#FFB400)}
+  .caja-puntuales{background:linear-gradient(135deg,#1D9A6C,#0F6E56)}
+  .caja-parametro,.caja-punto{color:#fff}
   .caja-consolidado{
     grid-column:2; background:var(--t-cons-bg);
     border:var(--t-cons-borde); border-top:var(--t-cons-borde); border-left:var(--t-cons-borde);
@@ -676,8 +678,32 @@
       </span>
       <span class="caja-texto">ALIMENTACION</span>
     </button>
+    <button class="caja caja-puntuales" id="btn-puntuales">
+      <span class="caja-icono" aria-hidden="true">
+        <img src="img/puntuales.png" alt="">
+      </span>
+      <span class="caja-texto">PUNTUALES</span>
+    </button>
   </div>
 
+</main>
+
+<main class="menu" id="menu-puntuales-parametros" style="display:none">
+  <div class="banda">
+    <button type="button" class="volver" id="volver-puntuales-parametros" style="margin-bottom:14px">&larr; Volver</button>
+    <h1>PUNTUALES</h1>
+    <h2>Seleccione el parámetro</h2>
+  </div>
+  <div class="tablero" id="tablero-puntuales-parametros"></div>
+</main>
+
+<main class="menu" id="menu-puntuales-puntos" style="display:none">
+  <div class="banda">
+    <button type="button" class="volver" id="volver-puntuales-puntos" style="margin-bottom:14px">&larr; Volver</button>
+    <h1 id="titulo-puntuales-puntos">PUNTUALES</h1>
+    <h2>Seleccione el punto de muestreo</h2>
+  </div>
+  <div class="tablero" id="tablero-puntuales-puntos"></div>
 </main>
 
 <section class="modulo" id="modulo">
@@ -1077,6 +1103,17 @@ const PARAMS = [
   {k:'ge',  n:'Gravedad específica', u:'',     fase:'sol', d:2, color:'#8A6A12'},
   {k:'cu',  n:'Cobre',               u:'',     fase:'sol', d:2, color:'#993C1D'}
 ];
+const paramDe = k => PARAMS.find(p => p.k === k);
+// Submenú PUNTUALES: parámetros a mostrar, con el rótulo pedido y en el orden pedido
+// (no incluye ge ni cu, que no se pidieron como botón).
+const PUNTUALES_MENU = [
+  {k:'au',  texto:'AU SOLUCIÓN'},
+  {k:'aus', texto:'AU SOLIDOS'},
+  {k:'ph',  texto:'PH'},
+  {k:'cn',  texto:'NACN'},
+  {k:'ca',  texto:'CAO'},
+  {k:'g',   texto:'GRANULOMETRIA'}
+].map(x => ({...x, color: paramDe(x.k).color, nombreParam: paramDe(x.k).n}));
 const CLAVE_CARBON = 'revemin_carbon';
 const GRUPOS_CARBON = [
   {id:'cil',    nombre:'TANQUES CIL',   miembros:['CIL-2','CIL-3','CIL-4']},
@@ -1816,7 +1853,7 @@ function promedio(lista){
 }
 function fmt(n, dec){ return n === null ? '—' : n.toFixed(dec); }
 
-const VERSION = '24/10/2026-160';   // sirve para confirmar qué versión está cargada
+const VERSION = '07/12/2026-161';   // sirve para confirmar qué versión está cargada
 function ponerPie(texto){
   $('#pie').textContent = texto + ' · versión ' + VERSION +
     (PERSISTE ? '' : ' · sin guardado permanente en este entorno: descargue el Excel antes de cerrar');
@@ -1828,10 +1865,61 @@ function volverAlMenu(){
   $('#modulo').classList.remove('activo');
   $('#modulo-informe-diario')?.classList.remove('activo');
   $('#modulo-stock-patio')?.classList.remove('activo');
+  $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu').style.display=''; ESTADO.modulo=null; actualizarConteos();
   document.querySelectorAll('#sidebar [data-sidebar-item]').forEach(b => b.classList.remove('activo'));
   $('#sidebar [data-sidebar-abrir="menu"]').classList.add('activo');
 }
+
+/* ---------- submenú PUNTUALES: parámetro -> punto de muestreo -> módulo "proceso" filtrado ---------- */
+let PUNTUALES_PARAM_ACTUAL = null;
+
+function pintarTableroParametrosPuntuales(){
+  const cont = $('#tablero-puntuales-parametros');
+  cont.innerHTML = PUNTUALES_MENU.map(p => `
+    <button type="button" class="caja caja-parametro" style="background:${p.color}" data-param="${p.k}">
+      <span class="caja-texto">${esc(p.texto)}</span>
+    </button>`).join('');
+  cont.querySelectorAll('[data-param]').forEach(b =>
+    b.addEventListener('click', ()=> abrirPuntualesPuntos(b.dataset.param)));
+}
+
+function abrirPuntualesParametros(){
+  $('#menu').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = '';
+  pintarTableroParametrosPuntuales();
+}
+
+function abrirPuntualesPuntos(paramKey){
+  PUNTUALES_PARAM_ACTUAL = paramKey;
+  const p = PUNTUALES_MENU.find(x => x.k === paramKey);
+  $('#titulo-puntuales-puntos').textContent = `PUNTUALES — ${p.texto}`;
+  const cont = $('#tablero-puntuales-puntos');
+  cont.innerHTML = PUNTOS.map(pt => `
+    <button type="button" class="caja caja-punto" style="background:${p.color}" data-punto="${esc(pt.cod)}">
+      <span class="caja-texto">${esc(pt.nom)}</span>
+    </button>`).join('');
+  cont.querySelectorAll('[data-punto]').forEach(b =>
+    b.addEventListener('click', ()=> abrirPuntualesProceso(b.dataset.punto)));
+  $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = '';
+}
+
+function abrirPuntualesProceso(puntoCod){
+  ESTADO.punto = puntoCod;
+  ESTADO.parametroProceso = PUNTUALES_PARAM_ACTUAL;
+  $('#menu-puntuales-puntos').style.display = 'none';
+  abrir('proceso');
+}
+
+$('#btn-puntuales').addEventListener('click', abrirPuntualesParametros);
+$('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
+$('#volver-puntuales-puntos').addEventListener('click', ()=>{
+  $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = '';
+});
 
 async function abrir(nombre){
   ESTADO.modulo = nombre; ESTADO.filtro = '';
@@ -5761,6 +5849,8 @@ document.body.dataset.tema = 'azul';
 /* ---------- barra lateral (provisional, pendiente de nombres definitivos) ---------- */
 function cerrarPantallasSidebar(){
   $('#menu').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = 'none';
   $('#modulo').classList.remove('activo');
   $('#modulo-informe-diario').classList.remove('activo');
   $('#modulo-stock-patio').classList.remove('activo');

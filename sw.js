@@ -1,5 +1,5 @@
 /* Service worker: permite abrir la app sin señal */
-const CACHE = 'muestreo-revemin-v3';
+const CACHE = 'muestreo-revemin-v4';
 const BASICOS = ['./', './index.html', './firebase-config.js', './manifest.json',
                  './icon-192.png', './icon-512.png'];
 
