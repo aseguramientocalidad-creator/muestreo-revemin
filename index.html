@@ -4871,14 +4871,17 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes){
   g += `<text x="${W / 2}" y="20" text-anchor="middle" font-size="16" font-weight="bold" fill="#1A1A1A">Oro en Solución - Cola CIP</text>`;
   g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(MESES_HIST[mes])} ${anio}</text>`;
 
-  // leyenda
+  // leyenda, centrada horizontalmente en el gráfico
   const ly = H - 30;
-  g += `<line x1="${mL}" y1="${ly}" x2="${mL + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
-  g += `<text x="${mL + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} mg/L</text>`;
-  g += `<line x1="${mL + 140}" y1="${ly}" x2="${mL + 168}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
-  g += `<text x="${mL + 174}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} mg/L</text>`;
-  g += `<line x1="${mL + 290}" y1="${ly}" x2="${mL + 318}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
-  g += `<text x="${mL + 324}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} mg/L</text>`;
+  const anchoItem = 150;
+  const inicioLeyenda = (W - anchoItem * 3) / 2;
+  const x0 = inicioLeyenda, x1 = inicioLeyenda + anchoItem, x2 = inicioLeyenda + anchoItem * 2;
+  g += `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
+  g += `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${x2}" y1="${ly}" x2="${x2 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${x2 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} mg/L</text>`;
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
 }
