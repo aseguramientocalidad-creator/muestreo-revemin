@@ -1987,8 +1987,15 @@ function abrirPuntualesDetallePunto(puntoCod, origen){
 }
 
 // Pantalla de detalle de Cola CIP: mismo estilo que Muestreo de Alimentación
-// (ACTUAL + año arriba, SOLUCIÓN/SOLIDOS como las líneas, tabla de últimos datos).
-let PUNTUALES_FASE_COLACIP = 'liq';
+// (ACTUAL + año arriba, un botón por parámetro, tabla de últimos datos).
+const PARAMS_COLACIP = [
+  {k:'au', texto:'AU SOLUCION'},
+  {k:'aus', texto:'AU SOLIDOS'},
+  {k:'ph', texto:'PH'},
+  {k:'cn', texto:'NACN'},
+  {k:'ca', texto:'CAO'},
+];
+let PUNTUALES_PARAM_COLACIP = 'au';
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
@@ -2006,24 +2013,22 @@ async function pintarColaCipDetalle(){
     ${anios.map(a => `<button type="button" class="proc-btn" data-anio-colacip="${esc(a)}" aria-pressed="${a === PUNTUALES_ANIO_COLACIP}">${esc(a)}</button>`).join('')}
   </div>`;
 
-  const botonesFase = `<div style="display:flex; justify-content:center; gap:20px; margin-bottom:22px">
-    <button type="button" class="proc-btn linea-btn" data-fase-colacip="liq" aria-pressed="${PUNTUALES_FASE_COLACIP === 'liq'}">SOLUCIÓN</button>
-    <button type="button" class="proc-btn linea-btn" data-fase-colacip="sol" aria-pressed="${PUNTUALES_FASE_COLACIP === 'sol'}">SOLIDOS</button>
+  const botonesParam = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-bottom:22px">
+    ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}">${esc(p.texto)}</button>`).join('')}
   </div>`;
 
-  const paramsFase = PARAMS.filter(P => P.fase === PUNTUALES_FASE_COLACIP);
+  const P = paramDe(PUNTUALES_PARAM_COLACIP);
   const regsAnio = PUNTUALES_ANIO_COLACIP ? regs.filter(r => (r.fecha || '').startsWith(PUNTUALES_ANIO_COLACIP)) : regs;
-  const regsFase = regsAnio.filter(r => paramsFase.some(P => r[P.k] !== undefined && r[P.k] !== ''));
-  const ultimaFecha = regsFase[0] ? regsFase[0].fecha : null;
-  const regsUltimoDia = ultimaFecha ? regsFase.filter(r => r.fecha === ultimaFecha) : [];
+  const regsParam = regsAnio.filter(r => r[P.k] !== undefined && r[P.k] !== '');
+  const ultimaFecha = regsParam[0] ? regsParam[0].fecha : null;
+  const regsUltimoDia = ultimaFecha ? regsParam.filter(r => r.fecha === ultimaFecha) : [];
 
   let tabla;
   if(regsUltimoDia.length){
-    const th = ['FECHA', 'HORA'].concat(paramsFase.map(P => P.n + (P.u ? ` (${P.u})` : ''))).map(t => `<th>${esc(t)}</th>`).join('');
-    const tb = regsUltimoDia.map(r => {
-      const celdas = paramsFase.map(P => `<td>${esc(r[P.k] ?? '')}</td>`).join('');
-      return `<tr><td>${esc(fechaLegible(r.fecha))}</td><td>${esc(r.hora || '')}</td>${celdas}</tr>`;
-    }).join('');
+    const th = ['FECHA', 'HORA', P.n + (P.u ? ` (${P.u})` : '')].map(t => `<th>${esc(t)}</th>`).join('');
+    const tb = regsUltimoDia.map(r =>
+      `<tr><td>${esc(fechaLegible(r.fecha))}</td><td>${esc(r.hora || '')}</td><td>${esc(r[P.k] ?? '')}</td></tr>`
+    ).join('');
     tabla = `<div class="rotulo" style="margin-top:0">ÚLTIMOS DATOS INGRESADOS — ${esc(fechaLegible(ultimaFecha))}</div>
       <table class="patio"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
   }else{
@@ -2031,13 +2036,13 @@ async function pintarColaCipDetalle(){
   }
 
   cont.style.display = 'block';
-  cont.innerHTML = controlesTop + botonesFase + tabla;
+  cont.innerHTML = controlesTop + botonesParam + tabla;
   cont.querySelector('#colacip-actual').addEventListener('click', ()=>{ PUNTUALES_ANIO_COLACIP = ''; pintarColaCipDetalle(); });
   cont.querySelectorAll('[data-anio-colacip]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_ANIO_COLACIP = b.dataset.anioColacip; pintarColaCipDetalle();
   }));
-  cont.querySelectorAll('[data-fase-colacip]').forEach(b => b.addEventListener('click', ()=>{
-    PUNTUALES_FASE_COLACIP = b.dataset.faseColacip; pintarColaCipDetalle();
+  cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
+    PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip; pintarColaCipDetalle();
   }));
 }
 let PUNTUALES_ANIO_COLACIP = '';
