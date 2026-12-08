@@ -39,6 +39,7 @@
   :focus-visible{outline:2px solid var(--t-acento); outline-offset:2px}
 
   .menu{padding:48px 24px 64px; max-width:1040px; margin:0 auto}
+  #menu-puntuales-detalle{max-width:1440px}
   .sidebar{
     position:fixed; left:0; top:0; bottom:0; width:96px; z-index:40;
     background:#201c4e; display:flex; flex-direction:column; align-items:center;
@@ -2062,7 +2063,7 @@ function renderColaCipVistaHora(regsAu){
         min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
     </div>
     <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
-      <div style="flex:1 1 500px; max-width:700px">${grafico}</div>
+      <div style="flex:1 1 700px; max-width:1050px">${grafico}</div>
       ${tarjetaResumenAu(e)}
     </div>`;
 }
@@ -2102,7 +2103,7 @@ function svgCartaControlHora(labels, vals, tituloFecha){
   const NAVY = '#1E2A38', GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000', BLUE = '#2E75B6';
   if(!vals.length) return `<div class="vacio"><strong>Este día no tiene lecturas de Au en solución</strong></div>`;
 
-  const W = 900, H = 420, mL = 60, mR = 20, mT = 50, mB = 70;
+  const W = 1300, H = 560, mL = 70, mR = 24, mT = 56, mB = 80;
   const n = vals.length;
   const ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([ALARM])) * 1.25 / 0.02) * 0.02);
   const px = i => n <= 1 ? (mL + (W - mL - mR) / 2) : mL + i * (W - mL - mR) / (n - 1);
