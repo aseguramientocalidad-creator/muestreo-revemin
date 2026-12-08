@@ -2046,6 +2046,7 @@ function tarjetaResumenAu(e){
     ${fila('Promedio', fmt(e.media, 3) + ' mg/L')}
     ${fila('Mínimo', fmt(e.min, 3) + ' mg/L')}
     ${fila('Máximo', fmt(e.max, 3) + ' mg/L')}
+    ${fila('Desv. Est.', fmt(e.sd, 3) + ' mg/L')}
     ${fila('%CV', fmt(e.cv, 1) + '%', colorCV)}
   </div>`;
 }
