@@ -1997,57 +1997,18 @@ let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' 
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
-  cont.innerHTML = '<div class="vacio">Cargando…</div>';
-  const datos = await leerProceso();
-  const regs = datos.filter(r => r.punto === 'R-075-074')
-    .slice().sort((a, b) => (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')));
 
   // El botón AU SOLUCION se saca del flujo normal (queda fijo debajo de Volver);
   // este espaciador reserva el mismo alto para que el resto del contenido no se mueva.
   const botonesParam = `<div style="height:48px; margin:0 0 14px"></div>
     ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}" style="position:fixed; top:64px; left:112px; z-index:50">${esc(p.texto)}</button>`).join('')}`;
 
-  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
-    <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">Gráfico por hora</button>
-    <button type="button" class="proc-btn" data-vista-au="dia" aria-pressed="${PUNTUALES_VISTA_AU === 'dia'}">Gráfico por día</button>
-  </div>`;
-
-  let cuerpo;
-  if(PUNTUALES_VISTA_AU === 'dia'){
-    cuerpo = '<div id="colacip-grafico-dia"></div>';
-  }else if(PUNTUALES_VISTA_AU === 'hora'){
-    cuerpo = pintarColaCipGraficoHora(regs);
-  }else{
-    const P = paramDe(PUNTUALES_PARAM_COLACIP);
-    const regsParam = regs.filter(r => r[P.k] !== undefined && r[P.k] !== '');
-    const ultimaFecha = regsParam[0] ? regsParam[0].fecha : null;
-    const regsUltimoDia = ultimaFecha ? regsParam.filter(r => r.fecha === ultimaFecha) : [];
-    if(regsUltimoDia.length){
-      const th = ['FECHA', 'HORA', P.n + (P.u ? ` (${P.u})` : '')].map(t => `<th>${esc(t)}</th>`).join('');
-      const tb = regsUltimoDia.map(r =>
-        `<tr><td>${esc(fechaLegible(r.fecha))}</td><td>${esc(r.hora || '')}</td><td>${esc(r[P.k] ?? '')}</td></tr>`
-      ).join('');
-      cuerpo = `<div class="rotulo" style="margin-top:0">ÚLTIMOS DATOS INGRESADOS — ${esc(fechaLegible(ultimaFecha))}</div>
-        <table class="patio"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
-    }else{
-      cuerpo = `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
-    }
-  }
-
   cont.style.display = 'block';
-  cont.innerHTML = botonesParam + botonesVistaAu + cuerpo;
+  cont.innerHTML = botonesParam;
   cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip;
     pintarColaCipDetalle();
   }));
-  cont.querySelectorAll('[data-vista-au]').forEach(b => b.addEventListener('click', ()=>{
-    PUNTUALES_VISTA_AU = b.dataset.vistaAu; pintarColaCipDetalle();
-  }));
-  const inputFecha = cont.querySelector('#colacip-fecha-hora');
-  if(inputFecha) inputFecha.addEventListener('change', e=>{
-    PUNTUALES_FECHA_HORA_AU = e.target.value; pintarColaCipDetalle();
-  });
-  if(PUNTUALES_VISTA_AU === 'dia') pintarColaCipHistorico('#colacip-grafico-dia', pintarColaCipDetalle);
 }
 
 // Gráfico de Au en solución hora por hora de un solo día (datos reales en vivo),
