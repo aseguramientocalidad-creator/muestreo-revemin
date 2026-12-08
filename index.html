@@ -1997,6 +1997,7 @@ let PUNTUALES_PARAM_COLACIP = 'au';
 let PUNTUALES_VISTA_AU = 'hora'; // 'hora' | 'mes'
 let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' = el más reciente
 let PUNTUALES_MES_AU = ''; // 'YYYY-MM' elegido para el gráfico por mes; '' = el más reciente
+let PUNTUALES_DATOS_ABIERTO = ''; // fecha (YYYY-MM-DD) del día expandido en la vista DATOS; '' = ninguno
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
@@ -2009,9 +2010,12 @@ async function pintarColaCipDetalle(){
   const botonesVista = `<div class="fila-controles" style="margin:0 0 18px">
     <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">GRÁFICO POR HORA</button>
     <button type="button" class="proc-btn" data-vista-au="mes" aria-pressed="${PUNTUALES_VISTA_AU === 'mes'}">GRÁFICO POR MES</button>
+    <button type="button" class="proc-btn" data-vista-au="datos" aria-pressed="${PUNTUALES_VISTA_AU === 'datos'}" style="background:#8A6A12">DATOS</button>
   </div>`;
 
-  const cuerpo = PUNTUALES_VISTA_AU === 'mes' ? renderColaCipVistaMes() : renderColaCipVistaHora();
+  const cuerpo = PUNTUALES_VISTA_AU === 'mes' ? renderColaCipVistaMes()
+    : PUNTUALES_VISTA_AU === 'datos' ? renderColaCipVistaDatos()
+    : renderColaCipVistaHora();
 
   cont.style.display = 'block';
   cont.innerHTML = botonAuSolucion + botonesVista + cuerpo;
@@ -2024,6 +2028,11 @@ async function pintarColaCipDetalle(){
   });
   cont.querySelectorAll('[data-mes-au-full]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_MES_AU = b.dataset.mesAuFull; pintarColaCipDetalle();
+  }));
+  cont.querySelectorAll('[data-dia-datos]').forEach(b => b.addEventListener('click', ()=>{
+    const f = b.dataset.diaDatos;
+    PUNTUALES_DATOS_ABIERTO = PUNTUALES_DATOS_ABIERTO === f ? '' : f;
+    pintarColaCipDetalle();
   }));
 }
 
@@ -2093,6 +2102,48 @@ function renderColaCipVistaMes(){
       <div style="flex:1 1 900px; max-width:1180px">${grafico}</div>
       ${tarjetaResumenAu(e)}
     </div>`;
+}
+
+// Vista "DATOS": lista de días del mes elegido (fecha, n° lecturas, promedio);
+// al hacer clic en un día se despliega su detalle hora por hora como tarjetas
+// de colores (azul/naranja/rojo según la zona 0.05/0.08/0.10).
+function renderColaCipVistaDatos(){
+  const porMes = {};
+  COLA_CIP_HISTORICO.forEach(d => { const m = d.f.slice(0, 7); (porMes[m] = porMes[m] || []).push(d); });
+  const meses = Object.keys(porMes).sort();
+  if(!meses.length) return `<div class="vacio"><strong>No hay datos históricos cargados</strong></div>`;
+  if(!PUNTUALES_MES_AU || !porMes[PUNTUALES_MES_AU]) PUNTUALES_MES_AU = meses[meses.length - 1];
+
+  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px">` +
+    meses.map(m => {
+      const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
+      return `<button type="button" class="carpeta carpeta-verde" data-mes-au-full="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nombreMes)}</button>`;
+    }).join('') + `</div>`;
+
+  const dias = porMes[PUNTUALES_MES_AU].slice().sort((a, b) => a.f.localeCompare(b.f));
+
+  const filas = dias.map(d => {
+    const prom = d.v.reduce((a, b) => a + b, 0) / d.v.length;
+    const abierto = d.f === PUNTUALES_DATOS_ABIERTO;
+    const chevron = abierto ? '▾' : '▸';
+    const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
+    const chips = d.v.map((v, i) => {
+      const color = v > 0.10 ? '#C00000' : (v > 0.08 ? '#ED7D31' : '#2E75B6');
+      return `<div style="border:1px solid ${color}; border-radius:10px; padding:6px 10px; min-width:70px; text-align:center">
+        <div style="font-size:10px; color:#777">${etiquetas[i]}</div>
+        <div style="font-weight:bold; color:${color}">${v.toFixed(3)}</div></div>`;
+    }).join('');
+    return `<tr data-dia-datos="${d.f}" style="cursor:pointer">
+        <td style="text-align:left; font-weight:bold">${esc(fechaLegible(d.f))}<span style="float:right; color:#2E75B6; font-size:13px">${chevron}</span></td>
+        <td>${d.v.length}</td><td>${prom.toFixed(3)}</td></tr>
+      ${abierto ? `<tr><td colspan="3" style="padding:12px; background:#FAFCFE">
+        <div style="display:flex; flex-wrap:wrap; gap:8px">${chips}</div></td></tr>` : ''}`;
+  }).join('');
+
+  return selectorMeses +
+    `<div class="rotulo" style="margin-top:0; text-align:left; font-size:16px">${esc(MESES_HIST[parseInt(PUNTUALES_MES_AU.slice(5, 7), 10)])} ${PUNTUALES_MES_AU.slice(0, 4)} — Lista de días (clic para expandir)</div>
+    <table class="patio" style="max-width:1180px"><thead><tr><th style="text-align:left">FECHA</th><th>N° LECTURAS</th><th>PROMEDIO (mg/L)</th></tr></thead>
+    <tbody>${filas}</tbody></table>`;
 }
 
 // Carta de control (0.05/0.08/0.10) para un solo día, eje X por hora.
