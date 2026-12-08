@@ -39,7 +39,6 @@
   :focus-visible{outline:2px solid var(--t-acento); outline-offset:2px}
 
   .menu{padding:48px 24px 64px; max-width:1040px; margin:0 auto}
-  #menu-puntuales-detalle{padding:72px 24px 64px 112px; max-width:none; margin:0}
   .sidebar{
     position:fixed; left:0; top:0; bottom:0; width:96px; z-index:40;
     background:#201c4e; display:flex; flex-direction:column; align-items:center;
@@ -2003,11 +2002,12 @@ async function pintarColaCipDetalle(){
   const regs = datos.filter(r => r.punto === 'R-075-074')
     .slice().sort((a, b) => (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')));
 
-  const botonesParam = `<div style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:16px; margin:0 0 14px">
-    ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}">${esc(p.texto)}</button>`).join('')}
-  </div>`;
+  // El botón AU SOLUCION se saca del flujo normal (queda fijo debajo de Volver);
+  // este espaciador reserva el mismo alto para que el resto del contenido no se mueva.
+  const botonesParam = `<div style="height:48px; margin:0 0 14px"></div>
+    ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}" style="position:fixed; top:64px; left:112px; z-index:50">${esc(p.texto)}</button>`).join('')}`;
 
-  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:14px; margin-bottom:22px">
+  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
     <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">Gráfico por hora</button>
     <button type="button" class="proc-btn" data-vista-au="dia" aria-pressed="${PUNTUALES_VISTA_AU === 'dia'}">Gráfico por día</button>
   </div>`;
