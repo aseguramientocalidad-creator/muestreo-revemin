@@ -2040,8 +2040,8 @@ async function pintarColaCipDetalle(){
   // Volver); este espaciador reserva el mismo alto para que el resto del
   // contenido no se mueva.
   const botonesParametro = `<div style="height:48px; margin:0 0 14px"></div>
-    <div style="position:fixed; top:64px; left:112px; z-index:50; display:flex; gap:8px; flex-wrap:wrap; max-width:620px">
-      ${PARAMS_COLACIP.map(x => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${x.k}" aria-pressed="${x.k === PUNTUALES_PARAM_COLACIP}">${esc(x.texto)}</button>`).join('')}
+    <div style="position:fixed; top:64px; left:112px; z-index:50; display:flex; gap:8px; flex-wrap:nowrap; max-width:calc(100% - 128px)">
+      ${PARAMS_COLACIP.map(x => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${x.k}" aria-pressed="${x.k === PUNTUALES_PARAM_COLACIP}" style="min-width:122px; text-align:center; white-space:nowrap">${esc(x.texto)}</button>`).join('')}
     </div>`;
 
   const botonesVista = `<div class="fila-controles" style="margin:0 0 18px">
