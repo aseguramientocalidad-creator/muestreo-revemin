@@ -2002,11 +2002,11 @@ async function pintarColaCipDetalle(){
   const regs = datos.filter(r => r.punto === 'R-075-074')
     .slice().sort((a, b) => (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')));
 
-  const botonesParam = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-bottom:22px">
+  const botonesParam = `<div style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:16px; margin:0 0 14px">
     ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}">${esc(p.texto)}</button>`).join('')}
   </div>`;
 
-  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
+  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:14px; margin-bottom:22px">
     <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">Gráfico por hora</button>
     <button type="button" class="proc-btn" data-vista-au="dia" aria-pressed="${PUNTUALES_VISTA_AU === 'dia'}">Gráfico por día</button>
   </div>`;
