@@ -1994,6 +1994,7 @@ const PARAMS_COLACIP = [
 let PUNTUALES_PARAM_COLACIP = 'au';
 let PUNTUALES_VISTA_AU = 'tabla'; // 'tabla' | 'hora' | 'dia'
 let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' = el más reciente
+let PUNTUALES_MES_AU = ''; // mes elegido (01..12) para AU SOLUCION; '' = ninguno aún
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
@@ -2003,8 +2004,17 @@ async function pintarColaCipDetalle(){
   const botonesParam = `<div style="height:48px; margin:0 0 14px"></div>
     ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}" style="position:fixed; top:64px; left:112px; z-index:50">${esc(p.texto)}</button>`).join('')}`;
 
+  const filaMesesAu = PUNTUALES_PARAM_COLACIP === 'au' ? `<div class="carpetas carpetas-mes" style="margin-left:0">` +
+    MESES.map((nom, i)=>{
+      const m = String(i + 1).padStart(2, '0');
+      return `<button type="button" class="carpeta carpeta-verde" data-mes-au="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nom)}</button>`;
+    }).join('') + `</div>` : '';
+
   cont.style.display = 'block';
-  cont.innerHTML = botonesParam;
+  cont.innerHTML = botonesParam + filaMesesAu;
+  cont.querySelectorAll('[data-mes-au]').forEach(b => b.addEventListener('click', ()=>{
+    PUNTUALES_MES_AU = b.dataset.mesAu; pintarColaCipDetalle();
+  }));
   cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip;
     pintarColaCipDetalle();
