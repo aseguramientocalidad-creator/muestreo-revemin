@@ -1987,16 +1987,12 @@ function abrirPuntualesDetallePunto(puntoCod, origen){
 }
 
 // Pantalla de detalle de Cola CIP: mismo estilo que Muestreo de Alimentación
-// (ACTUAL + año arriba, un botón por parámetro, tabla de últimos datos).
+// Solo el botón AU SOLUCION, con sus dos vistas (tabla / gráfico por hora / gráfico por día).
 const PARAMS_COLACIP = [
   {k:'au', texto:'AU SOLUCION'},
-  {k:'aus', texto:'AU SOLIDOS'},
-  {k:'ph', texto:'PH'},
-  {k:'cn', texto:'NACN'},
-  {k:'ca', texto:'CAO'},
 ];
 let PUNTUALES_PARAM_COLACIP = 'au';
-let PUNTUALES_VISTA_AU = 'tabla'; // 'tabla' | 'hora' | 'dia' — solo aplica cuando el parámetro es 'au'
+let PUNTUALES_VISTA_AU = 'tabla'; // 'tabla' | 'hora' | 'dia'
 let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' = el más reciente
 
 async function pintarColaCipDetalle(){
@@ -2006,36 +2002,23 @@ async function pintarColaCipDetalle(){
   const regs = datos.filter(r => r.punto === 'R-075-074')
     .slice().sort((a, b) => (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')));
 
-  const anios = [...new Set(regs.map(r => r.fecha).filter(Boolean).map(f => f.slice(0, 4)))];
-  if(!anios.length) anios.push(hoyISO().slice(0, 4));
-  if(!PUNTUALES_ANIO_COLACIP || !anios.includes(PUNTUALES_ANIO_COLACIP)) PUNTUALES_ANIO_COLACIP = '';
-
-  const controlesTop = `<div class="fila-controles" style="margin-bottom:18px">
-    <button type="button" class="proc-btn" id="colacip-actual" aria-pressed="${!PUNTUALES_ANIO_COLACIP}">ACTUAL</button>
-    ${anios.map(a => `<button type="button" class="proc-btn" data-anio-colacip="${esc(a)}" aria-pressed="${a === PUNTUALES_ANIO_COLACIP}">${esc(a)}</button>`).join('')}
-  </div>`;
-
   const botonesParam = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-bottom:22px">
     ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}">${esc(p.texto)}</button>`).join('')}
   </div>`;
 
-  const esAu = PUNTUALES_PARAM_COLACIP === 'au';
-  const botonesVistaAu = esAu ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
+  const botonesVistaAu = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
     <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">Gráfico por hora</button>
     <button type="button" class="proc-btn" data-vista-au="dia" aria-pressed="${PUNTUALES_VISTA_AU === 'dia'}">Gráfico por día</button>
-  </div>` : '';
-
-  const vista = esAu ? PUNTUALES_VISTA_AU : 'tabla';
-  const regsAnio = PUNTUALES_ANIO_COLACIP ? regs.filter(r => (r.fecha || '').startsWith(PUNTUALES_ANIO_COLACIP)) : regs;
+  </div>`;
 
   let cuerpo;
-  if(vista === 'dia'){
+  if(PUNTUALES_VISTA_AU === 'dia'){
     cuerpo = '<div id="colacip-grafico-dia"></div>';
-  }else if(vista === 'hora'){
-    cuerpo = pintarColaCipGraficoHora(regsAnio);
+  }else if(PUNTUALES_VISTA_AU === 'hora'){
+    cuerpo = pintarColaCipGraficoHora(regs);
   }else{
     const P = paramDe(PUNTUALES_PARAM_COLACIP);
-    const regsParam = regsAnio.filter(r => r[P.k] !== undefined && r[P.k] !== '');
+    const regsParam = regs.filter(r => r[P.k] !== undefined && r[P.k] !== '');
     const ultimaFecha = regsParam[0] ? regsParam[0].fecha : null;
     const regsUltimoDia = ultimaFecha ? regsParam.filter(r => r.fecha === ultimaFecha) : [];
     if(regsUltimoDia.length){
@@ -2051,14 +2034,9 @@ async function pintarColaCipDetalle(){
   }
 
   cont.style.display = 'block';
-  cont.innerHTML = controlesTop + botonesParam + botonesVistaAu + cuerpo;
-  cont.querySelector('#colacip-actual').addEventListener('click', ()=>{ PUNTUALES_ANIO_COLACIP = ''; pintarColaCipDetalle(); });
-  cont.querySelectorAll('[data-anio-colacip]').forEach(b => b.addEventListener('click', ()=>{
-    PUNTUALES_ANIO_COLACIP = b.dataset.anioColacip; pintarColaCipDetalle();
-  }));
+  cont.innerHTML = botonesParam + botonesVistaAu + cuerpo;
   cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip;
-    if(PUNTUALES_PARAM_COLACIP !== 'au') PUNTUALES_VISTA_AU = 'tabla';
     pintarColaCipDetalle();
   }));
   cont.querySelectorAll('[data-vista-au]').forEach(b => b.addEventListener('click', ()=>{
@@ -2068,7 +2046,7 @@ async function pintarColaCipDetalle(){
   if(inputFecha) inputFecha.addEventListener('change', e=>{
     PUNTUALES_FECHA_HORA_AU = e.target.value; pintarColaCipDetalle();
   });
-  if(vista === 'dia') pintarColaCipHistorico('#colacip-grafico-dia', pintarColaCipDetalle);
+  if(PUNTUALES_VISTA_AU === 'dia') pintarColaCipHistorico('#colacip-grafico-dia', pintarColaCipDetalle);
 }
 
 // Gráfico de Au en solución hora por hora de un solo día (datos reales en vivo),
