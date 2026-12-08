@@ -2000,10 +2000,6 @@ let PUNTUALES_MES_AU = ''; // 'YYYY-MM' elegido para el gráfico por mes; '' = e
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
-  cont.innerHTML = '<div class="vacio">Cargando…</div>';
-  const datos = await leerProceso();
-  const regsAu = datos.filter(r => r.punto === 'R-075-074' && r.au !== undefined && r.au !== '')
-    .slice().sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')));
 
   // El botón AU SOLUCION se saca del flujo normal (queda fijo debajo de Volver);
   // este espaciador reserva el mismo alto para que el resto del contenido no se mueva.
@@ -2015,7 +2011,7 @@ async function pintarColaCipDetalle(){
     <button type="button" class="proc-btn" data-vista-au="mes" aria-pressed="${PUNTUALES_VISTA_AU === 'mes'}">GRÁFICO POR MES</button>
   </div>`;
 
-  const cuerpo = PUNTUALES_VISTA_AU === 'mes' ? renderColaCipVistaMes() : renderColaCipVistaHora(regsAu);
+  const cuerpo = PUNTUALES_VISTA_AU === 'mes' ? renderColaCipVistaMes() : renderColaCipVistaHora();
 
   cont.style.display = 'block';
   cont.innerHTML = botonAuSolucion + botonesVista + cuerpo;
@@ -2045,24 +2041,26 @@ function tarjetaResumenAu(e){
   </div>`;
 }
 
-// Vista "Gráfico por hora": un solo día, datos reales en vivo, con selector de fecha.
-function renderColaCipVistaHora(regsAu){
-  const fechas = [...new Set(regsAu.map(r => r.fecha))];
-  if(!fechas.length) return `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
+// Vista "Gráfico por hora": un solo día, del histórico real mayo-diciembre
+// (mismo dataset que "Gráfico por mes"), con selector de fecha (calendario).
+function renderColaCipVistaHora(){
+  const fechas = COLA_CIP_HISTORICO.map(d => d.f).sort();
+  if(!fechas.length) return `<div class="vacio"><strong>No hay datos históricos cargados</strong></div>`;
   if(!PUNTUALES_FECHA_HORA_AU || !fechas.includes(PUNTUALES_FECHA_HORA_AU)){
     PUNTUALES_FECHA_HORA_AU = fechas[fechas.length - 1];
   }
-  const diaRegs = regsAu.filter(r => r.fecha === PUNTUALES_FECHA_HORA_AU);
-  const labels = diaRegs.map(r => r.hora || '');
-  const vals = diaRegs.map(r => num(r.au));
-  const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU));
-  const e = estad(vals);
-  return `<div style="display:flex; align-items:center; gap:10px; margin-bottom:16px">
+  const dia = COLA_CIP_HISTORICO.find(d => d.f === PUNTUALES_FECHA_HORA_AU);
+  const selectorFecha = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:16px">
       <label style="font-weight:bold">Día:</label>
       <input type="date" id="colacip-fecha-hora" class="control control-corto" value="${esc(PUNTUALES_FECHA_HORA_AU)}"
         min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
-    </div>
-    <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
+    </div>`;
+  if(!dia) return selectorFecha + `<div class="vacio"><strong>No hay datos de Au en solución para el ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</strong></div>`;
+  const labels = dia.v.length === 12 ? HORAS : dia.v.map((_, i) => `Lectura ${i + 1}`);
+  const vals = dia.v;
+  const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU));
+  const e = estad(vals);
+  return selectorFecha + `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
       <div style="flex:1 1 700px; max-width:1050px">${grafico}</div>
       ${tarjetaResumenAu(e)}
     </div>`;
