@@ -2141,8 +2141,7 @@ function renderColaCipVistaDatos(){
   }).join('');
 
   return selectorMeses +
-    `<div class="rotulo" style="margin-top:0; text-align:left; font-size:16px">${esc(MESES_HIST[parseInt(PUNTUALES_MES_AU.slice(5, 7), 10)])} ${PUNTUALES_MES_AU.slice(0, 4)} — Lista de días (clic para expandir)</div>
-    <table class="patio" style="max-width:1180px"><thead><tr><th style="text-align:left">FECHA</th><th>N° LECTURAS</th><th>PROMEDIO (mg/L)</th></tr></thead>
+    `<table class="patio" style="max-width:1180px"><thead><tr><th style="text-align:left">FECHA</th><th>N° LECTURAS</th><th>PROMEDIO (mg/L)</th></tr></thead>
     <tbody>${filas}</tbody></table>`;
 }
 
