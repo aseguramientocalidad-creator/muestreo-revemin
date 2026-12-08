@@ -2128,7 +2128,7 @@ function renderColaCipVistaDatos(){
     const chevron = abierto ? '▾' : '▸';
     const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
     const chips = d.v.map((v, i) => {
-      const color = v > 0.10 ? '#C00000' : (v > 0.08 ? '#ED7D31' : '#2E75B6');
+      const color = v >= 0.10 ? '#C00000' : (v >= 0.08 ? '#ED7D31' : '#2E75B6');
       return `<div style="border:1px solid ${color}; border-radius:10px; padding:6px 10px; min-width:70px; text-align:center">
         <div style="font-size:10px; color:#777">${etiquetas[i]}</div>
         <div style="font-weight:bold; color:${color}">${v.toFixed(3)}</div></div>`;
@@ -2178,7 +2178,7 @@ function svgCartaControlHora(labels, vals, tituloFecha){
   vals.forEach((v, i)=>{ d += (i === 0 ? 'M ' : 'L ') + px(i).toFixed(1) + ' ' + py(v).toFixed(1) + ' '; });
   g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/>`;
   vals.forEach((v, i)=>{
-    const color = v > ALARM ? RED : (v > TOLERABLE ? ORANGE : BLUE);
+    const color = v >= ALARM ? RED : (v >= TOLERABLE ? ORANGE : BLUE);
     g += `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
   });
 
@@ -5148,7 +5148,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes){
   // puntos coloreados según la zona
   diasNum.forEach((dia, i)=>{
     const v = vals[i];
-    const color = v > ALARM ? RED : (v > TOLERABLE ? ORANGE : BLUE);
+    const color = v >= ALARM ? RED : (v >= TOLERABLE ? ORANGE : BLUE);
     g += `<circle cx="${px(dia).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
   });
 
