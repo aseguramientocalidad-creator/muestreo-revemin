@@ -6101,29 +6101,33 @@ async function exportarExcelAuSolucionPuntual(){
   for(const m of meses){
     const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
     const ws = wb.addWorksheet(nombreMes.toUpperCase());
-    const enc = ['FECHA', 'N° LECTURAS', 'PROMEDIO (mg/L)', 'VALORES POR HORA (mg/L)'];
-    const anchos = [13, 13, 16, 100];
+    const NC = 3 + HORAS.length; // FECHA, N° LECTURAS, PROMEDIO + una columna por cada hora fija
+    const anchos = [13, 13, 16].concat(HORAS.map(()=> 9));
     anchos.forEach((w, i) => ws.getColumn(i + 1).width = w);
-    const NC = enc.length;
 
     tituloHoja(ws, NC, 'MUESTRAS PUNTUALES DE PLANTA — AU EN SOLUCIÓN (COLA CIP)', `${nombreMes} ${m.slice(0, 4)}`);
-    encabezadoHoja(ws, 4, enc);
+
+    // Encabezado en dos filas: FECHA/N° LECTURAS/PROMEDIO ocupan ambas filas (fusión
+    // vertical); "VALORES POR HORA" se fusiona horizontalmente arriba de las 12 horas.
+    encabezadoHoja(ws, 4, ['FECHA', 'N° LECTURAS', 'PROMEDIO (mg/L)'].concat(['VALORES POR HORA (mg/L)'], Array(HORAS.length - 1).fill('')));
+    encabezadoHoja(ws, 5, ['', '', ''].concat(HORAS));
+    ws.mergeCells(4, 1, 5, 1);
+    ws.mergeCells(4, 2, 5, 2);
+    ws.mergeCells(4, 3, 5, 3);
+    ws.mergeCells(4, 4, 4, NC);
 
     const dias = porMes[m].slice().sort((a, b) => a.f.localeCompare(b.f));
-    let n = 5;
+    let n = 6;
     dias.forEach(d=>{
       const prom = d.v.reduce((a, b) => a + b, 0) / d.v.length;
-      const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
-      const valoresTxt = d.v.map((v, i) => `${etiquetas[i]}: ${v.toFixed(3)}`).join('   ·   ');
       const f = formatearFila(ws, n, NC);
       f.getCell(1).value = fechaLegible(d.f);
       f.getCell(2).value = d.v.length;
       f.getCell(3).value = +prom.toFixed(3);
-      f.getCell(4).value = valoresTxt;
-      f.getCell(4).alignment = {horizontal:'left', vertical:'middle', wrapText:true};
+      d.v.forEach((v, i) => { if(i < HORAS.length) f.getCell(4 + i).value = +v.toFixed(3); });
       n++;
     });
-    ws.views = [{state:'frozen', ySplit:4}];
+    ws.views = [{state:'frozen', ySplit:5}];
 
     // Gráfico mensual (carta de control 0.05/0.08/0.10), embebido debajo de la tabla.
     const proms = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
