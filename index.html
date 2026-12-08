@@ -2034,6 +2034,8 @@ async function pintarColaCipDetalle(){
     PUNTUALES_DATOS_ABIERTO = PUNTUALES_DATOS_ABIERTO === f ? '' : f;
     pintarColaCipDetalle();
   }));
+  const btnExportarAuDatos = cont.querySelector('#btn-exportar-au-datos');
+  if(btnExportarAuDatos) btnExportarAuDatos.addEventListener('click', exportarExcelAuSolucionPuntual);
 }
 
 // Tarjeta de resumen (Promedio/Mínimo/Máximo/%CV), fija al lado del gráfico activo.
@@ -2115,11 +2117,14 @@ function renderColaCipVistaDatos(){
   if(!meses.length) return `<div class="vacio"><strong>No hay datos históricos cargados</strong></div>`;
   if(!PUNTUALES_MES_AU || !porMes[PUNTUALES_MES_AU]) PUNTUALES_MES_AU = meses[meses.length - 1];
 
-  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px">` +
+  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px">
+    <div style="display:flex; flex-wrap:wrap; gap:8px">` +
     meses.map(m => {
       const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
       return `<button type="button" class="carpeta carpeta-verde" data-mes-au-full="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nombreMes)}</button>`;
-    }).join('') + `</div>`;
+    }).join('') + `</div>
+    <button type="button" class="proc-btn" id="btn-exportar-au-datos">Exportar a Excel</button>
+  </div>`;
 
   const dias = porMes[PUNTUALES_MES_AU].slice().sort((a, b) => a.f.localeCompare(b.f));
 
@@ -6046,6 +6051,95 @@ async function exportarExcelProceso(){
   we.views = [{state:'frozen', ySplit:4}];
 
   await descargarLibro(wb, `MUESTRAS PUNTUALES PLANTA REVEMIN${mes ? ' ' + mes : ''}.xlsx`);
+}
+
+/* ---------- Exportar a Excel: Au en solución (Cola CIP), hojas por mes con gráfico ---------- */
+
+// Convierte un SVG (string) a una imagen PNG (data URL), dibujándolo en un <canvas>.
+function svgAPng(svgString, width, height){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    const svg64 = btoa(unescape(encodeURIComponent(svgString)));
+    img.src = 'data:image/svg+xml;base64,' + svg64;
+  });
+}
+
+// Deja el SVG listo para rasterizar: le agrega xmlns y un ancho/alto fijos
+// (en vez de width="100%", que solo funciona embebido en una página).
+function prepararSvgParaImagen(svgString){
+  const m = svgString.match(/viewBox="0 0 (\d+) (\d+)"/);
+  const width = m ? parseInt(m[1], 10) : 1180;
+  const height = m ? parseInt(m[2], 10) : 420;
+  const svg = svgString
+    .replace('width="100%"', `width="${width}" height="${height}"`)
+    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  return {svg, width, height};
+}
+
+async function exportarExcelAuSolucionPuntual(){
+  if(typeof ExcelJS === 'undefined'){ avisar('No se pudo cargar el generador de Excel. Revise la conexión.'); return; }
+  if(!COLA_CIP_HISTORICO.length){ avisar('No hay datos históricos para exportar'); return; }
+  avisar('Generando el archivo…');
+
+  const porMes = {};
+  COLA_CIP_HISTORICO.forEach(d => { const m = d.f.slice(0, 7); (porMes[m] = porMes[m] || []).push(d); });
+  const meses = Object.keys(porMes).sort();
+  const anio = meses[0].slice(0, 4);
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Control de Muestreo — Planta Revemin';
+
+  for(const m of meses){
+    const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
+    const ws = wb.addWorksheet(nombreMes.toUpperCase());
+    const enc = ['FECHA', 'N° LECTURAS', 'PROMEDIO (mg/L)', 'VALORES POR HORA (mg/L)'];
+    const anchos = [13, 13, 16, 100];
+    anchos.forEach((w, i) => ws.getColumn(i + 1).width = w);
+    const NC = enc.length;
+
+    tituloHoja(ws, NC, 'MUESTRAS PUNTUALES DE PLANTA — AU EN SOLUCIÓN (COLA CIP)', `${nombreMes} ${m.slice(0, 4)}`);
+    encabezadoHoja(ws, 4, enc);
+
+    const dias = porMes[m].slice().sort((a, b) => a.f.localeCompare(b.f));
+    let n = 5;
+    dias.forEach(d=>{
+      const prom = d.v.reduce((a, b) => a + b, 0) / d.v.length;
+      const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
+      const valoresTxt = d.v.map((v, i) => `${etiquetas[i]}: ${v.toFixed(3)}`).join('   ·   ');
+      const f = formatearFila(ws, n, NC);
+      f.getCell(1).value = fechaLegible(d.f);
+      f.getCell(2).value = d.v.length;
+      f.getCell(3).value = +prom.toFixed(3);
+      f.getCell(4).value = valoresTxt;
+      f.getCell(4).alignment = {horizontal:'left', vertical:'middle', wrapText:true};
+      n++;
+    });
+    ws.views = [{state:'frozen', ySplit:4}];
+
+    // Gráfico mensual (carta de control 0.05/0.08/0.10), embebido debajo de la tabla.
+    const proms = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
+    const anioNum = parseInt(m.slice(0, 4), 10);
+    const mesNum = parseInt(m.slice(5, 7), 10);
+    const diasNum = dias.map(d => parseInt(d.f.slice(8, 10), 10));
+    const svgGrafico = svgCartaControlColaCIP(diasNum, proms, anioNum, mesNum);
+    try{
+      const {svg, width, height} = prepararSvgParaImagen(svgGrafico);
+      const dataUrl = await svgAPng(svg, width, height);
+      const imgId = wb.addImage({base64: dataUrl, extension: 'png'});
+      ws.addImage(imgId, {tl: {col: 0, row: n + 1}, ext: {width, height}});
+    }catch(err){ /* si la imagen no se puede generar, la hoja queda sin el gráfico */ }
+  }
+
+  await descargarLibro(wb, `Muestras puntuales de planta ${anio}.xlsx`);
 }
 
 /* ================= MUESTREO DE CARBON ACTIVADO ================= */
