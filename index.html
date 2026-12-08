@@ -1986,36 +1986,66 @@ function abrirPuntualesDetallePunto(puntoCod, origen){
   if(puntoCod === 'R-075-074') pintarColaCipDetalle();
 }
 
-// Pantalla de detalle de Cola CIP: mismo estilo que Muestreo de Alimentación
-// Solo el botón AU SOLUCION, con sus dos vistas (tabla / gráfico por hora / gráfico por día).
+// Pantalla de detalle de Cola CIP — AU SOLUCION con dos vistas (Propuesta 3):
+// un gráfico grande (hora o mes, según el botón activo) con las mismas líneas
+// de control 0.05/0.08/0.10, más una tarjeta de resumen fija al lado.
 const PARAMS_COLACIP = [
   {k:'au', texto:'AU SOLUCION'},
 ];
 let PUNTUALES_PARAM_COLACIP = 'au';
-let PUNTUALES_VISTA_AU = 'tabla'; // 'tabla' | 'hora' | 'dia'
+let PUNTUALES_VISTA_AU = 'hora'; // 'hora' | 'mes'
 let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' = el más reciente
+let PUNTUALES_MES_AU = ''; // 'YYYY-MM' elegido para el gráfico por mes; '' = el más reciente
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
+  cont.innerHTML = '<div class="vacio">Cargando…</div>';
+  const datos = await leerProceso();
+  const regsAu = datos.filter(r => r.punto === 'R-075-074' && r.au !== undefined && r.au !== '')
+    .slice().sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')));
 
   // El botón AU SOLUCION se saca del flujo normal (queda fijo debajo de Volver);
   // este espaciador reserva el mismo alto para que el resto del contenido no se mueva.
-  const botonesParam = `<div style="height:48px; margin:0 0 14px"></div>
-    ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}" style="position:fixed; top:64px; left:112px; z-index:50">${esc(p.texto)}</button>`).join('')}`;
+  const botonAuSolucion = `<div style="height:48px; margin:0 0 14px"></div>
+    <button type="button" class="proc-btn linea-btn" aria-pressed="true" style="position:fixed; top:64px; left:112px; z-index:50">AU SOLUCION</button>`;
+
+  const botonesVista = `<div class="fila-controles" style="margin:0 0 18px">
+    <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">GRÁFICO POR HORA</button>
+    <button type="button" class="proc-btn" data-vista-au="mes" aria-pressed="${PUNTUALES_VISTA_AU === 'mes'}">GRÁFICO POR MES</button>
+  </div>`;
+
+  const cuerpo = PUNTUALES_VISTA_AU === 'mes' ? renderColaCipVistaMes() : renderColaCipVistaHora(regsAu);
 
   cont.style.display = 'block';
-  cont.innerHTML = botonesParam;
-  cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
-    PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip;
-    pintarColaCipDetalle();
+  cont.innerHTML = botonAuSolucion + botonesVista + cuerpo;
+  cont.querySelectorAll('[data-vista-au]').forEach(b => b.addEventListener('click', ()=>{
+    PUNTUALES_VISTA_AU = b.dataset.vistaAu; pintarColaCipDetalle();
+  }));
+  const inputFecha = cont.querySelector('#colacip-fecha-hora');
+  if(inputFecha) inputFecha.addEventListener('change', e => {
+    PUNTUALES_FECHA_HORA_AU = e.target.value; pintarColaCipDetalle();
+  });
+  cont.querySelectorAll('[data-mes-au-full]').forEach(b => b.addEventListener('click', ()=>{
+    PUNTUALES_MES_AU = b.dataset.mesAuFull; pintarColaCipDetalle();
   }));
 }
 
-// Gráfico de Au en solución hora por hora de un solo día (datos reales en vivo),
-// con selector de fecha; por defecto muestra el día más reciente con datos.
-function pintarColaCipGraficoHora(regsAnio){
-  const regsAu = regsAnio.filter(r => r.au !== undefined && r.au !== '')
-    .slice().sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')));
+// Tarjeta de resumen (Promedio/Mínimo/Máximo/%CV), fija al lado del gráfico activo.
+function tarjetaResumenAu(e){
+  const colorCV = e.cv > 40 ? '#C00000' : '#2E7D32';
+  const fila = (k, v, color) => `<div style="display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid #EEE">
+    <span style="color:#555">${k}</span><strong style="${color ? `color:${color}` : ''}">${v}</strong></div>`;
+  return `<div style="flex:0 0 230px; background:#fff; border:1px solid #E0E0E0; border-radius:14px; padding:18px 20px; align-self:flex-start; box-shadow:0 2px 6px rgba(0,0,0,.06)">
+    <div style="font-weight:bold; text-align:center; margin-bottom:6px; letter-spacing:.3px">RESUMEN</div>
+    ${fila('Promedio', fmt(e.media, 3) + ' mg/L')}
+    ${fila('Mínimo', fmt(e.min, 3) + ' mg/L')}
+    ${fila('Máximo', fmt(e.max, 3) + ' mg/L')}
+    ${fila('%CV', fmt(e.cv, 1) + '%', colorCV)}
+  </div>`;
+}
+
+// Vista "Gráfico por hora": un solo día, datos reales en vivo, con selector de fecha.
+function renderColaCipVistaHora(regsAu){
   const fechas = [...new Set(regsAu.map(r => r.fecha))];
   if(!fechas.length) return `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
   if(!PUNTUALES_FECHA_HORA_AU || !fechas.includes(PUNTUALES_FECHA_HORA_AU)){
@@ -2023,17 +2053,102 @@ function pintarColaCipGraficoHora(regsAnio){
   }
   const diaRegs = regsAu.filter(r => r.fecha === PUNTUALES_FECHA_HORA_AU);
   const labels = diaRegs.map(r => r.hora || '');
-  const valores = diaRegs.map(r => num(r.au));
-  const grafico = svgLinea(labels, valores, '#C8496A', 3);
-  return `<div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px">
+  const vals = diaRegs.map(r => num(r.au));
+  const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU));
+  const e = estad(vals);
+  return `<div style="display:flex; align-items:center; gap:10px; margin-bottom:16px">
       <label style="font-weight:bold">Día:</label>
       <input type="date" id="colacip-fecha-hora" class="control control-corto" value="${esc(PUNTUALES_FECHA_HORA_AU)}"
         min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
     </div>
-    <div class="rotulo" style="margin-top:0">AU EN SOLUCIÓN POR HORA — ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</div>
-    <div class="graf" style="max-width:720px; margin:0 auto 18px"><h4>Au en solución (mg/L)</h4>${grafico}</div>`;
+    <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
+      <div style="flex:1 1 500px; max-width:700px">${grafico}</div>
+      ${tarjetaResumenAu(e)}
+    </div>`;
 }
-let PUNTUALES_ANIO_COLACIP = '';
+
+// Vista "Gráfico por mes": reutiliza el histórico real mayo-diciembre, con
+// selector de mes y la misma carta de control usada en el análisis mensual.
+function renderColaCipVistaMes(){
+  const porMes = {};
+  COLA_CIP_HISTORICO.forEach(d => { const m = d.f.slice(0, 7); (porMes[m] = porMes[m] || []).push(d); });
+  const meses = Object.keys(porMes).sort();
+  if(!meses.length) return `<div class="vacio"><strong>No hay datos históricos cargados</strong></div>`;
+  if(!PUNTUALES_MES_AU || !porMes[PUNTUALES_MES_AU]) PUNTUALES_MES_AU = meses[meses.length - 1];
+
+  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px">` +
+    meses.map(m => {
+      const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
+      return `<button type="button" class="carpeta carpeta-verde" data-mes-au-full="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nombreMes)}</button>`;
+    }).join('') + `</div>`;
+
+  const dias = porMes[PUNTUALES_MES_AU].slice().sort((a, b) => a.f.localeCompare(b.f));
+  const proms = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
+  const anio = parseInt(PUNTUALES_MES_AU.slice(0, 4), 10);
+  const mes = parseInt(PUNTUALES_MES_AU.slice(5, 7), 10);
+  const diasNum = dias.map(d => parseInt(d.f.slice(8, 10), 10));
+  const grafico = svgCartaControlColaCIP(diasNum, proms, anio, mes);
+  const e = estad(proms);
+
+  return selectorMeses + `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
+      <div style="flex:1 1 900px; max-width:1180px">${grafico}</div>
+      ${tarjetaResumenAu(e)}
+    </div>`;
+}
+
+// Carta de control (0.05/0.08/0.10) para un solo día, eje X por hora.
+function svgCartaControlHora(labels, vals, tituloFecha){
+  const TARGET = 0.05, TOLERABLE = 0.08, ALARM = 0.10;
+  const NAVY = '#1E2A38', GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000', BLUE = '#2E75B6';
+  if(!vals.length) return `<div class="vacio"><strong>Este día no tiene lecturas de Au en solución</strong></div>`;
+
+  const W = 900, H = 420, mL = 60, mR = 20, mT = 50, mB = 70;
+  const n = vals.length;
+  const ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([ALARM])) * 1.25 / 0.02) * 0.02);
+  const px = i => n <= 1 ? (mL + (W - mL - mR) / 2) : mL + i * (W - mL - mR) / (n - 1);
+  const py = v => mT + (H - mT - mB) * (1 - v / ymax);
+
+  let g = '';
+  for(let v = 0; v <= ymax + 1e-9; v += 0.02){
+    const y = py(v);
+    g += `<line x1="${mL}" y1="${y.toFixed(1)}" x2="${W - mR}" y2="${y.toFixed(1)}" stroke="#E6E6E2" stroke-width="1"/>`;
+    g += `<text x="${mL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#5F5E5A">${v.toFixed(3)}</text>`;
+  }
+  labels.forEach((h, i)=>{
+    g += `<text x="${px(i).toFixed(1)}" y="${H - mB + 18}" text-anchor="middle" font-size="10" fill="#5F5E5A">${esc(h)}</text>`;
+  });
+  g += `<text x="${(mL + (W - mR)) / 2}" y="${H - mB + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">HORA</text>`;
+  g += `<text x="16" y="${(mT + (H - mT - mB) / 2)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A" transform="rotate(-90 16 ${(mT + (H - mT - mB) / 2)})">Au (mg/L)</text>`;
+
+  const refLinea = (v, color, dash) => `<line x1="${mL}" y1="${py(v).toFixed(1)}" x2="${W - mR}" y2="${py(v).toFixed(1)}" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+  g += refLinea(TARGET, GREEN, null);
+  g += refLinea(TOLERABLE, ORANGE, '7,5');
+  g += refLinea(ALARM, RED, '7,5');
+
+  let d = '';
+  vals.forEach((v, i)=>{ d += (i === 0 ? 'M ' : 'L ') + px(i).toFixed(1) + ' ' + py(v).toFixed(1) + ' '; });
+  g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/>`;
+  vals.forEach((v, i)=>{
+    const color = v > ALARM ? RED : (v > TOLERABLE ? ORANGE : BLUE);
+    g += `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
+  });
+
+  g += `<text x="${W / 2}" y="20" text-anchor="middle" font-size="16" font-weight="bold" fill="#1A1A1A">Au en solución por hora</text>`;
+  g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(tituloFecha)}</text>`;
+
+  const ly = H - 10;
+  const anchoItem = 150;
+  const inicioLeyenda = (W - anchoItem * 3) / 2;
+  const x0 = inicioLeyenda, x1 = inicioLeyenda + anchoItem, x2 = inicioLeyenda + anchoItem * 2;
+  g += `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
+  g += `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} mg/L</text>`;
+  g += `<line x1="${x2}" y1="${ly}" x2="${x2 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  g += `<text x="${x2 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} mg/L</text>`;
+
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
+}
 
 function volverDesdeModulo(){
   volverAlMenu();
