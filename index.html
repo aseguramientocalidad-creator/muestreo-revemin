@@ -2057,10 +2057,10 @@ function tarjetaResumenAu(e){
     <span style="color:#555">${k}</span><strong style="${color ? `color:${color}` : ''}">${v}</strong></div>`;
   return `<div style="flex:0 0 230px; background:#fff; border:1px solid #E0E0E0; border-radius:14px; padding:18px 20px; align-self:flex-start; box-shadow:0 2px 6px rgba(0,0,0,.06)">
     <div style="font-weight:bold; text-align:center; margin-bottom:6px; letter-spacing:.3px">RESUMEN</div>
-    ${fila('Promedio', fmt(e.media, 3) + ' mg/L')}
-    ${fila('Mínimo', fmt(e.min, 3) + ' mg/L')}
-    ${fila('Máximo', fmt(e.max, 3) + ' mg/L')}
-    ${fila('Desv. Est.', fmt(e.sd, 3) + ' mg/L')}
+    ${fila('Promedio', fmt(e.media, 4) + ' mg/L')}
+    ${fila('Mínimo', fmt(e.min, 4) + ' mg/L')}
+    ${fila('Máximo', fmt(e.max, 4) + ' mg/L')}
+    ${fila('Desv. Est.', fmt(e.sd, 4) + ' mg/L')}
     ${fila('%CV', fmt(e.cv, 1) + '%', colorCV)}
   </div>`;
 }
