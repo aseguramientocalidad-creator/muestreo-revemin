@@ -2137,7 +2137,7 @@ function renderColaCipVistaDatos(){
         <td style="text-align:left; font-weight:bold">${esc(fechaLegible(d.f))}<span style="float:right; color:#2E75B6; font-size:13px">${chevron}</span></td>
         <td>${d.v.length}</td><td>${prom.toFixed(3)}</td></tr>
       ${abierto ? `<tr><td colspan="3" style="padding:12px; background:#FAFCFE">
-        <div style="display:flex; flex-wrap:wrap; gap:8px">${chips}</div></td></tr>` : ''}`;
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px">${chips}</div></td></tr>` : ''}`;
   }).join('');
 
   return selectorMeses +
