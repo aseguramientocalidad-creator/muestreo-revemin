@@ -907,6 +907,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -5352,8 +5353,12 @@ async function guardarConDialogo(blob, nombreArch){
 }
 
 async function descargarLibro(wb, nombre, usarDialogo){
-  nombre = nombreArchivo(nombre);
   const buffer = await wb.xlsx.writeBuffer();
+  return descargarLibroBuffer(buffer, nombre, usarDialogo);
+}
+
+async function descargarLibroBuffer(buffer, nombre, usarDialogo){
+  nombre = nombreArchivo(nombre);
   const tipoMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const blob = new Blob([buffer], {type:tipoMime});
   const nombreXlsx = nombre.toLowerCase().endsWith('.xlsx') ? nombre : nombre + '.xlsx';
@@ -6056,33 +6061,148 @@ async function exportarExcelProceso(){
 /* ---------- Exportar a Excel: Au en solución (Cola CIP), hojas por mes con gráfico ---------- */
 
 // Convierte un SVG (string) a una imagen PNG (data URL), dibujándolo en un <canvas>.
-function svgAPng(svgString, width, height){
-  return new Promise((resolve, reject)=>{
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(img, 0, 0, width, height);
-      resolve(canvas.toDataURL('image/png'));
-    };
-    img.onerror = reject;
-    const svg64 = btoa(unescape(encodeURIComponent(svgString)));
-    img.src = 'data:image/svg+xml;base64,' + svg64;
-  });
+// Construye el XML (OOXML) de un gráfico de línea NATIVO de Excel para la carta
+// de control de Au en solución: la serie "Promedio" queda vinculada a las celdas
+// de la hoja (columnas FECHA y PROMEDIO), así que si alguien edita un valor en
+// Excel el gráfico se actualiza solo. Las 3 líneas de referencia (0.05/0.08/0.10)
+// son series de valor constante (no hay celda que editar para esas).
+function chartLineXmlAuSolucion({sheetName, mesLabel, rowStart, rowEnd, fechas, proms}){
+  const n = fechas.length;
+  const ptsCat = fechas.map((f, i) => `<c:pt idx="${i}"><c:v>${esc(f)}</c:v></c:pt>`).join('');
+  const ptsVal = proms.map((v, i) => `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('');
+  const refSerie = (idx, nombre, valor, color, dash) => `
+    <c:ser>
+      <c:idx val="${idx}"/><c:order val="${idx}"/>
+      <c:tx><c:v>${esc(nombre)}</c:v></c:tx>
+      <c:spPr><a:ln w="15875"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill>${dash ? '<a:prstDash val="dash"/>' : ''}</a:ln></c:spPr>
+      <c:marker><c:symbol val="none"/></c:marker>
+      <c:cat><c:strRef><c:f>'${sheetName}'!$A$${rowStart}:$A$${rowEnd}</c:f><c:strCache><c:ptCount val="${n}"/>${ptsCat}</c:strCache></c:strRef></c:cat>
+      <c:val><c:numLit><c:formatCode>0.000</c:formatCode><c:ptCount val="${n}"/>${fechas.map((_, i) => `<c:pt idx="${i}"><c:v>${valor}</c:v></c:pt>`).join('')}</c:numLit></c:val>
+      <c:smooth val="0"/>
+    </c:ser>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<c:chart>
+  <c:title><c:tx><c:rich>
+    <a:bodyPr/><a:lstStyle/>
+    <a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="es-ES" sz="1400" b="1"/><a:t>AU SOLUCI&#211;N &#8212; COLA CIP</a:t></a:r></a:p>
+    <a:p><a:pPr><a:defRPr sz="1100" b="0"/></a:pPr><a:r><a:rPr lang="es-ES" sz="1100" b="0"/><a:t>${esc(mesLabel)}</a:t></a:r></a:p>
+  </c:rich></c:tx><c:overlay val="0"/></c:title>
+  <c:autoTitleDeleted val="0"/>
+  <c:plotArea>
+    <c:layout/>
+    <c:lineChart>
+      <c:grouping val="standard"/>
+      <c:varyColors val="0"/>
+      <c:ser>
+        <c:idx val="0"/><c:order val="0"/>
+        <c:tx><c:v>Promedio</c:v></c:tx>
+        <c:spPr><a:ln w="19050"><a:solidFill><a:srgbClr val="1E2A38"/></a:solidFill></a:ln></c:spPr>
+        <c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:srgbClr val="1E2A38"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="1E2A38"/></a:solidFill></a:ln></c:spPr></c:marker>
+        <c:cat><c:strRef><c:f>'${sheetName}'!$A$${rowStart}:$A$${rowEnd}</c:f><c:strCache><c:ptCount val="${n}"/>${ptsCat}</c:strCache></c:strRef></c:cat>
+        <c:val><c:numRef><c:f>'${sheetName}'!$C$${rowStart}:$C$${rowEnd}</c:f><c:numCache><c:formatCode>0.000</c:formatCode><c:ptCount val="${n}"/>${ptsVal}</c:numCache></c:numRef></c:val>
+        <c:smooth val="0"/>
+      </c:ser>
+      ${refSerie(1, 'Objetivo (0.05 mg/L)', 0.05, '2E7D32', false)}
+      ${refSerie(2, 'Tolerable (0.08 mg/L)', 0.08, 'ED7D31', true)}
+      ${refSerie(3, 'Alarma (0.10 mg/L)', 0.10, 'C00000', true)}
+      <c:marker val="1"/>
+      <c:axId val="111111111"/>
+      <c:axId val="222222222"/>
+    </c:lineChart>
+    <c:catAx>
+      <c:axId val="111111111"/>
+      <c:scaling><c:orientation val="minMax"/></c:scaling>
+      <c:delete val="0"/>
+      <c:axPos val="b"/>
+      <c:txPr><a:bodyPr rot="-2700000" vert="horz"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="800"/></a:pPr><a:endParaRPr lang="es-ES"/></a:p></c:txPr>
+      <c:crossAx val="222222222"/>
+    </c:catAx>
+    <c:valAx>
+      <c:axId val="222222222"/>
+      <c:scaling><c:orientation val="minMax"/><c:min val="0"/></c:scaling>
+      <c:delete val="0"/>
+      <c:axPos val="l"/>
+      <c:numFmt formatCode="0.000" sourceLinked="0"/>
+      <c:majorGridlines/>
+      <c:crossAx val="111111111"/>
+    </c:valAx>
+  </c:plotArea>
+  <c:legend>
+    <c:legendPos val="b"/>
+    <c:legendEntry><c:idx val="0"/><c:delete val="1"/></c:legendEntry>
+    <c:overlay val="0"/>
+  </c:legend>
+  <c:plotVisOnly val="1"/>
+</c:chart>
+</c:chartSpace>`;
 }
 
-// Deja el SVG listo para rasterizar: le agrega xmlns y un ancho/alto fijos
-// (en vez de width="100%", que solo funciona embebido en una página).
-function prepararSvgParaImagen(svgString){
-  const m = svgString.match(/viewBox="0 0 (\d+) (\d+)"/);
-  const width = m ? parseInt(m[1], 10) : 1180;
-  const height = m ? parseInt(m[2], 10) : 420;
-  const svg = svgString
-    .replace('width="100%"', `width="${width}" height="${height}"`)
-    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  return {svg, width, height};
+function drawingXmlGrafico(rowAnchor){
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <xdr:oneCellAnchor>
+    <xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${rowAnchor}</xdr:row><xdr:rowOff>190500</xdr:rowOff></xdr:from>
+    <xdr:ext cx="7200000" cy="4200000"/>
+    <xdr:graphicFrame macro="">
+      <xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Gráfico Au en solución"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>
+      <xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
+      <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">
+        <c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/>
+      </a:graphicData></a:graphic>
+    </xdr:graphicFrame>
+    <xdr:clientData/>
+  </xdr:oneCellAnchor>
+</xdr:wsDr>`;
+}
+
+const RELS_DRAWING_CHART = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart{{IDX}}.xml"/>
+</Relationships>`;
+
+const RELS_SHEET_DRAWING = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing{{IDX}}.xml"/>
+</Relationships>`;
+
+// Inyecta gráficos de línea NATIVOS de Excel (no imágenes) en el buffer .xlsx
+// que generó ExcelJS, ya que ExcelJS no soporta crear gráficos nativos por sí
+// mismo. Se manipula el .xlsx como zip (vía JSZip) agregando las partes OOXML
+// del gráfico (chartN.xml, drawingN.xml y sus relaciones) para cada hoja.
+async function incrustarGraficosNativos(buffer, specs){
+  const zip = await JSZip.loadAsync(buffer);
+  const workbookXml = await zip.file('xl/workbook.xml').async('string');
+  const relsXml = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+  const nombreARid = {};
+  for(const m of workbookXml.matchAll(/<sheet[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g)) nombreARid[m[1]] = m[2];
+  const ridADestino = {};
+  for(const m of relsXml.matchAll(/<Relationship[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/g)) ridADestino[m[1]] = m[2];
+
+  let ct = await zip.file('[Content_Types].xml').async('string');
+  let idx = 0;
+  for(const spec of specs){
+    idx++;
+    const rid = nombreARid[spec.sheetName];
+    const destino = ridADestino[rid]; // p.ej. "worksheets/sheet3.xml"
+    const rutaHoja = 'xl/' + destino;
+    const nombreBase = destino.split('/').pop().replace('.xml', '');
+
+    zip.file(`xl/charts/chart${idx}.xml`, spec.chartXml);
+    zip.file(`xl/drawings/drawing${idx}.xml`, drawingXmlGrafico(spec.rowAnchor));
+    zip.file(`xl/drawings/_rels/drawing${idx}.xml.rels`, RELS_DRAWING_CHART.replace('{{IDX}}', idx));
+    zip.file(`xl/worksheets/_rels/${nombreBase}.xml.rels`, RELS_SHEET_DRAWING.replace('{{IDX}}', idx));
+
+    let hojaXml = await zip.file(rutaHoja).async('string');
+    hojaXml = hojaXml.replace('</worksheet>', '<drawing r:id="rId1"/></worksheet>');
+    zip.file(rutaHoja, hojaXml);
+
+    ct = ct.replace('</Types>',
+      `<Override PartName="/xl/charts/chart${idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>` +
+      `<Override PartName="/xl/drawings/drawing${idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>`);
+  }
+  zip.file('[Content_Types].xml', ct);
+  return zip.generateAsync({type: 'uint8array'});
 }
 
 async function exportarExcelAuSolucionPuntual(){
@@ -6097,6 +6217,7 @@ async function exportarExcelAuSolucionPuntual(){
 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Control de Muestreo — Planta Revemin';
+  const graficos = [];
 
   for(const m of meses){
     const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
@@ -6129,21 +6250,30 @@ async function exportarExcelAuSolucionPuntual(){
     });
     ws.views = [{state:'frozen', ySplit:5}];
 
-    // Gráfico mensual (carta de control 0.05/0.08/0.10), embebido debajo de la tabla.
+    // Gráfico mensual (carta de control 0.05/0.08/0.10), nativo de Excel y
+    // vinculado a las celdas FECHA/PROMEDIO de esta misma hoja.
     const proms = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
-    const anioNum = parseInt(m.slice(0, 4), 10);
-    const mesNum = parseInt(m.slice(5, 7), 10);
-    const diasNum = dias.map(d => parseInt(d.f.slice(8, 10), 10));
-    const svgGrafico = svgCartaControlColaCIP(diasNum, proms, anioNum, mesNum);
-    try{
-      const {svg, width, height} = prepararSvgParaImagen(svgGrafico);
-      const dataUrl = await svgAPng(svg, width, height);
-      const imgId = wb.addImage({base64: dataUrl, extension: 'png'});
-      ws.addImage(imgId, {tl: {col: 0, row: n + 1}, ext: {width, height}});
-    }catch(err){ /* si la imagen no se puede generar, la hoja queda sin el gráfico */ }
+    const fechasLegibles = dias.map(d => fechaLegible(d.f));
+    graficos.push({
+      sheetName: nombreMes.toUpperCase(),
+      rowAnchor: n + 1,
+      chartXml: chartLineXmlAuSolucion({
+        sheetName: nombreMes.toUpperCase(),
+        mesLabel: `${nombreMes} ${m.slice(0, 4)}`,
+        rowStart: 6,
+        rowEnd: n - 1,
+        fechas: fechasLegibles,
+        proms
+      })
+    });
   }
 
-  await descargarLibro(wb, `Muestras puntuales de planta ${anio}.xlsx`);
+  let buffer = await wb.xlsx.writeBuffer();
+  if(graficos.length && typeof JSZip !== 'undefined'){
+    try{ buffer = await incrustarGraficosNativos(buffer, graficos); }
+    catch(err){ /* si falla la inyección del gráfico nativo, se descarga igual sin gráficos */ }
+  }
+  await descargarLibroBuffer(buffer, `Muestras puntuales de planta ${anio}.xlsx`);
 }
 
 /* ================= MUESTREO DE CARBON ACTIVADO ================= */
