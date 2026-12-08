@@ -2124,7 +2124,7 @@ function renderColaCipVistaDatos(){
       const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
       return `<button type="button" class="carpeta carpeta-verde" data-mes-au-full="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nombreMes)}</button>`;
     }).join('') + `</div>
-    <button type="button" class="proc-btn" id="btn-exportar-au-datos" style="display:inline-flex; align-items:center; gap:8px">
+    <button type="button" class="proc-btn" id="btn-exportar-au-datos" style="display:inline-flex; align-items:center; gap:8px; background-color:#4FA3E0">
       <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="4" width="44" height="40" rx="5" fill="#1D6F42"/><rect x="2" y="4" width="26" height="40" rx="5" fill="#185C37"/><path d="M8 13h18v3H8zM8 22.5h18v3H8zM8 32h18v3H8z" fill="#FFFFFF" opacity="0"/><text x="15" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">X</text></svg>
       Descargar Datos
     </button>
