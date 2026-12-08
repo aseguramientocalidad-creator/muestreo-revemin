@@ -1996,6 +1996,8 @@ const PARAMS_COLACIP = [
   {k:'ca', texto:'CAO'},
 ];
 let PUNTUALES_PARAM_COLACIP = 'au';
+let PUNTUALES_VISTA_AU = 'tabla'; // 'tabla' | 'hora' | 'dia' — solo aplica cuando el parámetro es 'au'
+let PUNTUALES_FECHA_HORA_AU = ''; // día elegido para el gráfico por hora; '' = el más reciente
 
 async function pintarColaCipDetalle(){
   const cont = $('#tablero-puntuales-detalle');
@@ -2017,33 +2019,79 @@ async function pintarColaCipDetalle(){
     ${PARAMS_COLACIP.map(p => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${p.k}" aria-pressed="${PUNTUALES_PARAM_COLACIP === p.k}">${esc(p.texto)}</button>`).join('')}
   </div>`;
 
-  const P = paramDe(PUNTUALES_PARAM_COLACIP);
-  const regsAnio = PUNTUALES_ANIO_COLACIP ? regs.filter(r => (r.fecha || '').startsWith(PUNTUALES_ANIO_COLACIP)) : regs;
-  const regsParam = regsAnio.filter(r => r[P.k] !== undefined && r[P.k] !== '');
-  const ultimaFecha = regsParam[0] ? regsParam[0].fecha : null;
-  const regsUltimoDia = ultimaFecha ? regsParam.filter(r => r.fecha === ultimaFecha) : [];
+  const esAu = PUNTUALES_PARAM_COLACIP === 'au';
+  const botonesVistaAu = esAu ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:22px">
+    <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">Gráfico por hora</button>
+    <button type="button" class="proc-btn" data-vista-au="dia" aria-pressed="${PUNTUALES_VISTA_AU === 'dia'}">Gráfico por día</button>
+  </div>` : '';
 
-  let tabla;
-  if(regsUltimoDia.length){
-    const th = ['FECHA', 'HORA', P.n + (P.u ? ` (${P.u})` : '')].map(t => `<th>${esc(t)}</th>`).join('');
-    const tb = regsUltimoDia.map(r =>
-      `<tr><td>${esc(fechaLegible(r.fecha))}</td><td>${esc(r.hora || '')}</td><td>${esc(r[P.k] ?? '')}</td></tr>`
-    ).join('');
-    tabla = `<div class="rotulo" style="margin-top:0">ÚLTIMOS DATOS INGRESADOS — ${esc(fechaLegible(ultimaFecha))}</div>
-      <table class="patio"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  const vista = esAu ? PUNTUALES_VISTA_AU : 'tabla';
+  const regsAnio = PUNTUALES_ANIO_COLACIP ? regs.filter(r => (r.fecha || '').startsWith(PUNTUALES_ANIO_COLACIP)) : regs;
+
+  let cuerpo;
+  if(vista === 'dia'){
+    cuerpo = '<div id="colacip-grafico-dia"></div>';
+  }else if(vista === 'hora'){
+    cuerpo = pintarColaCipGraficoHora(regsAnio);
   }else{
-    tabla = `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
+    const P = paramDe(PUNTUALES_PARAM_COLACIP);
+    const regsParam = regsAnio.filter(r => r[P.k] !== undefined && r[P.k] !== '');
+    const ultimaFecha = regsParam[0] ? regsParam[0].fecha : null;
+    const regsUltimoDia = ultimaFecha ? regsParam.filter(r => r.fecha === ultimaFecha) : [];
+    if(regsUltimoDia.length){
+      const th = ['FECHA', 'HORA', P.n + (P.u ? ` (${P.u})` : '')].map(t => `<th>${esc(t)}</th>`).join('');
+      const tb = regsUltimoDia.map(r =>
+        `<tr><td>${esc(fechaLegible(r.fecha))}</td><td>${esc(r.hora || '')}</td><td>${esc(r[P.k] ?? '')}</td></tr>`
+      ).join('');
+      cuerpo = `<div class="rotulo" style="margin-top:0">ÚLTIMOS DATOS INGRESADOS — ${esc(fechaLegible(ultimaFecha))}</div>
+        <table class="patio"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+    }else{
+      cuerpo = `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
+    }
   }
 
   cont.style.display = 'block';
-  cont.innerHTML = controlesTop + botonesParam + tabla;
+  cont.innerHTML = controlesTop + botonesParam + botonesVistaAu + cuerpo;
   cont.querySelector('#colacip-actual').addEventListener('click', ()=>{ PUNTUALES_ANIO_COLACIP = ''; pintarColaCipDetalle(); });
   cont.querySelectorAll('[data-anio-colacip]').forEach(b => b.addEventListener('click', ()=>{
     PUNTUALES_ANIO_COLACIP = b.dataset.anioColacip; pintarColaCipDetalle();
   }));
   cont.querySelectorAll('[data-param-colacip]').forEach(b => b.addEventListener('click', ()=>{
-    PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip; pintarColaCipDetalle();
+    PUNTUALES_PARAM_COLACIP = b.dataset.paramColacip;
+    if(PUNTUALES_PARAM_COLACIP !== 'au') PUNTUALES_VISTA_AU = 'tabla';
+    pintarColaCipDetalle();
   }));
+  cont.querySelectorAll('[data-vista-au]').forEach(b => b.addEventListener('click', ()=>{
+    PUNTUALES_VISTA_AU = b.dataset.vistaAu; pintarColaCipDetalle();
+  }));
+  const inputFecha = cont.querySelector('#colacip-fecha-hora');
+  if(inputFecha) inputFecha.addEventListener('change', e=>{
+    PUNTUALES_FECHA_HORA_AU = e.target.value; pintarColaCipDetalle();
+  });
+  if(vista === 'dia') pintarColaCipHistorico('#colacip-grafico-dia', pintarColaCipDetalle);
+}
+
+// Gráfico de Au en solución hora por hora de un solo día (datos reales en vivo),
+// con selector de fecha; por defecto muestra el día más reciente con datos.
+function pintarColaCipGraficoHora(regsAnio){
+  const regsAu = regsAnio.filter(r => r.au !== undefined && r.au !== '')
+    .slice().sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')));
+  const fechas = [...new Set(regsAu.map(r => r.fecha))];
+  if(!fechas.length) return `<div class="vacio"><strong>Todavía no hay muestras cargadas</strong></div>`;
+  if(!PUNTUALES_FECHA_HORA_AU || !fechas.includes(PUNTUALES_FECHA_HORA_AU)){
+    PUNTUALES_FECHA_HORA_AU = fechas[fechas.length - 1];
+  }
+  const diaRegs = regsAu.filter(r => r.fecha === PUNTUALES_FECHA_HORA_AU);
+  const labels = diaRegs.map(r => r.hora || '');
+  const valores = diaRegs.map(r => num(r.au));
+  const grafico = svgLinea(labels, valores, '#C8496A', 3);
+  return `<div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px">
+      <label style="font-weight:bold">Día:</label>
+      <input type="date" id="colacip-fecha-hora" class="control control-corto" value="${esc(PUNTUALES_FECHA_HORA_AU)}"
+        min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
+    </div>
+    <div class="rotulo" style="margin-top:0">AU EN SOLUCIÓN POR HORA — ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</div>
+    <div class="graf" style="max-width:720px; margin:0 auto 18px"><h4>Au en solución (mg/L)</h4>${grafico}</div>`;
 }
 let PUNTUALES_ANIO_COLACIP = '';
 
@@ -5019,8 +5067,9 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
 }
 
-function pintarColaCipHistorico(){
-  const zona = $('#zona-tabla');
+function pintarColaCipHistorico(contSel, onRepintar){
+  const zona = $(contSel || '#zona-tabla');
+  const repintar = onRepintar || pintar;
   const porMes = {};
   COLA_CIP_HISTORICO.forEach(d=>{
     const mes = d.f.slice(0, 7);
@@ -5088,9 +5137,9 @@ function pintarColaCipHistorico(){
       <td>${fmt(eMes.max, 3)}</td><td style="color:${colorCV}; font-weight:bold">${fmt(eMes.cv, 1)}</td></tr></tbody></table>`;
 
   zona.querySelectorAll('[data-mes-hist]').forEach(b =>
-    b.addEventListener('click', ()=>{ ESTADO.mesHistorico = b.dataset.mesHist; pintar(); }));
+    b.addEventListener('click', ()=>{ ESTADO.mesHistorico = b.dataset.mesHist; repintar(); }));
 
-  ponerPie(`${dias.length} día(s) en ${esc(nombreMes)} · ${dias.reduce((a, d) => a + d.v.length, 0)} lecturas`);
+  if(!contSel) ponerPie(`${dias.length} día(s) en ${esc(nombreMes)} · ${dias.reduce((a, d) => a + d.v.length, 0)} lecturas`);
 }
 
 function formularioProceso(indice){
