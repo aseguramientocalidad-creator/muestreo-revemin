@@ -2189,7 +2189,9 @@ async function pintarColaCipDetalle(){
   // contenido no se mueva.
   const botonesParametro = `<div style="height:48px; margin:0 0 14px"></div>
     <div style="position:fixed; top:78px; left:112px; z-index:50; display:flex; gap:8px; flex-wrap:nowrap; max-width:calc(100% - 128px)">
-      ${disponibles.map(x => `<button type="button" class="proc-btn linea-btn" data-param-colacip="${x.k}" aria-pressed="${x.k === p.k}" style="width:140px; padding:7px 6px; text-align:center; white-space:nowrap; transform:none; font-size:14px">${esc(x.texto)}</button>`).join('')}
+      ${disponibles.map(x => { const activo = x.k === p.k;
+        return `<button type="button" class="proc-btn linea-btn" data-param-colacip="${x.k}" aria-pressed="${activo}" style="width:140px; padding:7px 6px; text-align:center; white-space:nowrap; transform:none; font-size:14px; ${activo ? 'background-color:#8A6A12; box-shadow:inset 0 0 0 3px rgba(255,255,255,.8); border-color:#5C4809;' : ''}">${esc(x.texto)}</button>`;
+      }).join('')}
     </div>`;
 
   const botonesVista = `<div class="fila-controles" style="margin:0 0 18px">
