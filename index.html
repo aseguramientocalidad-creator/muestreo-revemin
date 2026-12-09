@@ -3190,13 +3190,15 @@ function filasBloqueStock(bloque, tieneMezclaId, procId, paraPdf){
   // todas sus muestras juntas (statsBloque) — igual que la tabla de tenores — para que ambas vistas
   // den siempre el mismo total.
   const stats = tieneMezclaId ? statsMezcla(bloque) : statsBloque(bloque);
-  // cuando el bloque tiene más de un registro — una mezcla manual, o varias fechas de la misma pila
-  // sin mezcla — TONELADAS HUMEDAS/SECAS/TENOR PROMEDIO/Au CONTENIDO se fusionan en una sola celda
-  // para TODO el bloque (con el peso real del conjunto); FECHA/PILA y las muestras
-  // (CODIGO/TENOR MUESTRA/HUMEDAD MUESTRA) siguen mostrándose cada una por su cuenta, sin fusionar.
-  // La fila "MEZCLA (...)" con los botones de revertir/stock solo aparece cuando es una mezcla manual
-  // real (tieneMezclaId): una simple repetición de la misma pila no tiene nada que "revertir".
-  const fusionar = bloque.length > 1;
+  // cuando el bloque tiene más de un registro SIN ser una mezcla manual (varias fechas de la misma
+  // pila física, con un solo peso total conocido), TONELADAS HUMEDAS/SECAS/TENOR PROMEDIO/Au CONTENIDO
+  // se fusionan en una sola celda para TODO el bloque (con el peso real del conjunto). En cambio, una
+  // mezcla manual (tieneMezclaId) junta pilas DISTINTAS, cada una con su propio peso: ahí esas 4
+  // columnas se muestran por separado para cada pila (igual que una pila suelta), para que se vea el
+  // detalle de toneladas húmedas/secas/tenor promedio/Au contenido de cada una antes de ponderar; el
+  // total ya aparece abajo, en las filas "MEZCLA (...)" y "TENOR PONDERADO MEZCLA". FECHA/PILA y las
+  // muestras (CODIGO/TENOR MUESTRA/HUMEDAD MUESTRA) siempre se muestran cada una por su cuenta.
+  const fusionar = bloque.length > 1 && !tieneMezclaId;
   const totalFilasBloque = bloque.reduce((acc,g)=> acc + ((g.muestras && g.muestras.length) ? g.muestras.length : 1), 0);
   let primeraFilaBloque = true;
   // para una mezcla manual, los botones van en una sola celda que cubre con rowspan TODO el bloque —
@@ -5652,9 +5654,11 @@ function escribirHojaStock(ws, lista, conProcedencia, tituloTxt, subtituloTxt, r
   const bloques = agruparXSinFusion(lista);
   bloques.forEach(bloqueX=>{
     const bloque = bloqueX.map(x=>x.grupo);
-    const fusionar = bloque.length > 1;
-    const tieneMezclaId = fusionar && !!bloque[0].mezclaId;
-    const estadistico0 = bloque[0].estadistico === 'mediana' ? 'MEDIAN' : 'AVERAGE';
+    const tieneMezclaId = bloque.length > 1 && !!bloque[0].mezclaId;
+    // una mezcla manual junta pilas DISTINTAS, cada una con su propio peso: esas 4 columnas se
+    // escriben por separado para cada pila (como una pila suelta), igual que en la vista en pantalla;
+    // solo varias fechas de la MISMA pila sin mezcla se siguen fusionando en una sola celda.
+    const fusionar = bloque.length > 1 && !tieneMezclaId;
     const iniBloque = n;
 
     // cada registro (una fecha de una pila) escribe su propia FECHA/PILA y sus propias muestras
@@ -5665,6 +5669,10 @@ function escribirHojaStock(ws, lista, conProcedencia, tituloTxt, subtituloTxt, r
     // que aquí se dejan en blanco
     bloqueX.forEach(x=>{
       const g = x.grupo;
+      // cada registro puede tener su propio criterio (promedio/mediana): cuando se escribe por su
+      // cuenta (!fusionar, incluida cada pila de una mezcla), la fórmula usa el criterio de ESE
+      // registro, no el del primero del bloque (que solo rige cuando sí se fusiona en statsBloque).
+      const estadisticoG = g.estadistico === 'mediana' ? 'MEDIAN' : 'AVERAGE';
       const ms = (g.muestras && g.muestras.length) ? g.muestras : [{}];
       const ini = n;
       ms.forEach(m=>{
@@ -5683,8 +5691,8 @@ function escribirHojaStock(ws, lista, conProcedencia, tituloTxt, subtituloTxt, r
       colsRegistro.forEach(c => { if(fin > ini) ws.mergeCells(ini, c, fin, c); });
 
       if(!fusionar){
-        ws.getCell(ini, cProm).value = {formula:`${estadistico0}(${col(cTenor)}${ini}:${col(cTenor)}${fin})`, result: Number((tenorPromedioDe(g) ?? 0).toFixed(3))};
-        ws.getCell(ini, cSecas).value = {formula:`IFERROR(${col(cHumedas)}${ini}*(1-${estadistico0}(${col(cHumedad)}${ini}:${col(cHumedad)}${fin})/100),0)`, result: Number((toneladasSecasDe(g) ?? 0).toFixed(2))};
+        ws.getCell(ini, cProm).value = {formula:`${estadisticoG}(${col(cTenor)}${ini}:${col(cTenor)}${fin})`, result: Number((tenorPromedioDe(g) ?? 0).toFixed(3))};
+        ws.getCell(ini, cSecas).value = {formula:`IFERROR(${col(cHumedas)}${ini}*(1-${estadisticoG}(${col(cHumedad)}${ini}:${col(cHumedad)}${fin})/100),0)`, result: Number((toneladasSecasDe(g) ?? 0).toFixed(2))};
         ws.getCell(ini, cAu).value = {formula:`IFERROR(${col(cSecas)}${ini}*${col(cProm)}${ini},0)`, result: Number((auContenidoDe(g) ?? 0).toFixed(2))};
         ws.getCell(ini, cProm).numFmt = '0.000';
         ws.getCell(ini, cSecas).numFmt = '0.00';
@@ -5698,13 +5706,10 @@ function escribirHojaStock(ws, lista, conProcedencia, tituloTxt, subtituloTxt, r
     });
 
     if(fusionar){
-      // mezcla manual de varias pilas (statsMezcla, cada una con su propio peso), o varias fechas de
-      // la misma pila sin mezcla (statsBloque, igual que la tabla de tenores, para dar el mismo
-      // total en ambos lados): las columnas TONELADAS HUMEDAS/SECAS/TENOR PROMEDIO/Au CONTENIDO se
-      // fusionan en una sola celda para TODO el bloque. Cuando además es una mezcla manual real
-      // (tieneMezclaId), una fila de cierre aparte muestra qué pilas la componen (los botones de
-      // revertir/stock de la vista en pantalla no aplican al Excel)
-      const stats = tieneMezclaId ? statsMezcla(bloque) : statsBloque(bloque);
+      // varias fechas de la MISMA pila sin mezcla (statsBloque, igual que la tabla de tenores, para
+      // dar el mismo total en ambos lados): las columnas TONELADAS HUMEDAS/SECAS/TENOR PROMEDIO/Au
+      // CONTENIDO se fusionan en una sola celda para TODO el bloque.
+      const stats = statsBloque(bloque);
       const finBloque = n - 1;
       const colsFusion = [cHumedas, cSecas, cProm, cAu];
       colsFusion.forEach(c => { if(finBloque > iniBloque) ws.mergeCells(iniBloque, c, finBloque, c); });
@@ -5721,16 +5726,20 @@ function escribirHojaStock(ws, lista, conProcedencia, tituloTxt, subtituloTxt, r
       totalSecas += stats.ts || 0;
       totalAu += stats.au || 0;
       filasRepresentativas.push(iniBloque);
+    }
 
-      if(tieneMezclaId){
-        const pilas = [...new Set(bloque.map(g=>g.pila))].join(', ');
-        const fc = formatearFila(ws, n, NC, {negrita:true});
-        const cLabelDesde = conProcedencia ? 1 : cFecha;
-        ws.mergeCells(n, cLabelDesde, n, cAu);
-        fc.getCell(cLabelDesde).value = `MEZCLA (${pilas})`;
-        fc.getCell(cLabelDesde).alignment = {horizontal:'left', vertical:'middle'};
-        n++;
-      }
+    if(tieneMezclaId){
+      // mezcla manual de varias pilas: cada una ya escribió su propia fila arriba (TONELADAS
+      // HUMEDAS/SECAS/TENOR PROMEDIO/Au CONTENIDO con sus propias fórmulas, más arriba), así que aquí
+      // solo se agrega la fila de cierre que agrupa visualmente qué pilas la componen; el total y el
+      // tenor ponderado de TODA la hoja (más abajo) ya suman cada pila con su propio peso real.
+      const pilas = [...new Set(bloque.map(g=>g.pila))].join(', ');
+      const fc = formatearFila(ws, n, NC, {negrita:true});
+      const cLabelDesde = conProcedencia ? 1 : cFecha;
+      ws.mergeCells(n, cLabelDesde, n, cAu);
+      fc.getCell(cLabelDesde).value = `MEZCLA (${pilas})`;
+      fc.getCell(cLabelDesde).alignment = {horizontal:'left', vertical:'middle'};
+      n++;
     }
   });
 
