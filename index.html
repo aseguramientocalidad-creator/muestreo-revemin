@@ -1015,7 +1015,7 @@ const SUGERENCIAS_PILA_PATIO = {
 // obtienen solas (linea, de la navegación; turnos, calculado de hora inicial/final)
 function turnosDe(r){
   if(!r.horaInicial || !r.horaFinal) return '';
-  return `(${horaAmPm(r.horaInicial)}-${horaAmPm(r.horaFinal)})`;
+  return `${horaAmPm(r.horaInicial)}-${horaAmPm(r.horaFinal)}`;
 }
 // diferencia de hora ya no se pide en el formulario (se quitó ese campo): se calcula aquí a partir
 // de horaInicial/horaFinal para que la columna de la tabla la siga mostrando (admite turnos que cruzan la medianoche)
