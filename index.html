@@ -175,6 +175,7 @@
   }
   .btn.btn-excel:hover{filter:brightness(1.08)}
   .btn.btn-excel:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.2)}
+  .btn.btn-excel.btn-excel-compacto{padding:8px 14px; line-height:1.15; font-size:13px}
   .btn-pdf{display:inline-flex; align-items:center; gap:8px; font-weight:bold}
   .btn{border:1px solid var(--t-acento); background:#fff; color:#000; padding:8px 14px; font-size:13px; cursor:pointer}
   .btn:hover{background:var(--t-hover)}
@@ -2660,7 +2661,8 @@ function pintar(){
   // abierto es la pantalla "Stock de Patio" de la barra lateral (no un módulo de ESTADO.modulo),
   // hay que refrescar esa pantalla en vez de la del módulo que haya quedado en ESTADO.modulo
   if($('#modulo-stock-patio')?.classList.contains('activo')) return pintarStockPatio();
-  $('#btn-csv-texto').textContent = ESTADO.modulo === 'alimentacion' ? 'Descargar Alimentacion' : 'Exportar';
+  $('#btn-csv-texto').innerHTML = ESTADO.modulo === 'alimentacion' ? 'Descargar<br>Alimentacion' : 'Exportar';
+  $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion');
   $('#fila-acciones').appendChild($('#btn-csv'));
   $('#btn-csv').style.display = '';
   if(ESTADO.modulo === 'patio') return pintarPatio();
