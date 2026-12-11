@@ -4126,7 +4126,8 @@ function formularioPatio(indice, base){
 function formularioGenerico(indice, base){
   const campos = MODULOS[ESTADO.modulo].campos;
   const d = indice === null ? Object.assign({}, base || {}) : ESTADO.datos[indice];
-  const sufijoLinea = ESTADO.modulo === 'alimentacion' ? ' — ' + nombreLinea(ESTADO.linea) : '';
+  const lineaActual = d.linea || ESTADO.linea;
+  const sufijoLinea = ESTADO.modulo === 'alimentacion' ? ' — ' + nombreLinea(lineaActual) : '';
   $('#form-titulo').textContent = 'Editar registro' + sufijoLinea;
   $('#btn-guardar').textContent = 'Guardar cambios';
   const esAlimentForm = ESTADO.modulo === 'alimentacion';
@@ -4164,10 +4165,19 @@ function formularioGenerico(indice, base){
     const campoPilaHtml = `<div class="campo"><label>${esc(campoPila.etiqueta)} *</label>
       <div class="sugerencias-pila" style="display:none; gap:6px; flex-wrap:wrap; margin-bottom:6px"></div>
       <input name="codigoPatio" value="${esc(d.codigoPatio ?? '')}" required></div>`;
+    const campoLineaHtml = `<div class="campo"><label>Línea *</label>
+      <select name="linea" required>
+        ${LINEAS_ALIMENTACION.map(l=>`<option value="${l.id}" ${lineaActual===l.id?'selected':''}>${esc(l.nombre)}</option>`).join('')}
+      </select></div>`;
     $('#form-cuerpo').innerHTML = '<div class="campos-alimentacion">' +
-      '<div class="rejilla" style="grid-template-columns:240px; margin-bottom:14px">' + renderCampo(campoFecha) + '</div>' +
+      '<div class="rejilla" style="grid-template-columns:240px 200px; margin-bottom:14px">' + renderCampo(campoFecha) + campoLineaHtml + '</div>' +
       '<div class="rejilla rejilla-lineal">' + campoProcHtml + campoPilaHtml + resto.map(renderCampo).join('') + '</div>' +
       '</div>';
+
+    const selLinea = $('#form-cuerpo [name=linea]');
+    if(selLinea) selLinea.addEventListener('change', ()=>{
+      $('#form-titulo').textContent = 'Editar registro — ' + nombreLinea(selLinea.value);
+    });
 
     const selProc = $('#form-cuerpo [name=procedencia]');
     const actualizarSugerenciasPilaEdit = () => {
@@ -4736,7 +4746,7 @@ $('#formulario').addEventListener('submit', async e=>{
     const fd = new FormData(e.target), r = {};
     MODULOS[ESTADO.modulo].campos.forEach(c => r[c.id] = (fd.get(c.id)||'').toString().trim());
     if(ESTADO.modulo === 'alimentacion'){
-      r.linea = ESTADO.linea;
+      r.linea = (fd.get('linea') || ESTADO.linea).toString().trim();
       // "Otro…" en el cajetín de Procedencia: se guarda el texto escrito a mano, no el valor
       // literal "__otro__" de la opción elegida
       if(r.procedencia === '__otro__') r.procedencia = (fd.get('procedenciaOtro')||'').toString().trim();
