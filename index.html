@@ -1879,26 +1879,21 @@ function clavePilaFuzzy(p){
     .join('');
 }
 
-// agrupa TODOS los registros que comparten el mismo nombre de pila dentro de la lista recibida
-// (normalmente ya filtrada a una sola procedencia), sin importar si están uno al lado del otro o
-// separados por otras pilas en medio — antes solo se fusionaban si quedaban consecutivos, por lo
-// que una misma pila con una orden/correlativo fuera de secuencia (ej. "004" con una orden mucho
-// más alta cargada después) aparecía como un bloque aparte en vez de unirse al resto de "004".
-// Una pila sin nombre nunca se fusiona con otra (cada registro sin pila es su propio bloque).
-// Dentro de cada bloque, las fechas se muestran en orden cronológico real (no por el orden en que
-// se cargaron los registros), para que una fecha no quede "fuera de secuencia" tras unificar.
+// agrupa solo registros CONSECUTIVOS que comparten el mismo nombre de pila, para respetar siempre
+// el orden ascendente de los números de orden (claveOrden) sin mover una orden posterior por encima
+// de órdenes anteriores. Una pila sin nombre nunca se fusiona con otra.
 function agruparPorPila(grupos){
-  const indiceOriginal = new Map(grupos.map((g,i)=>[g,i]));
-  const porClave = new Map();
-  const ordenClaves = [];
-  grupos.forEach((g,i)=>{
+  const bloques = [];
+  grupos.forEach(g=>{
     const base = normalizaPila(g.pila);
-    const clave = base === '' ? `__sin_pila_${i}` : base;
-    if(!porClave.has(clave)){ porClave.set(clave, []); ordenClaves.push(clave); }
-    porClave.get(clave).push(g);
+    const ult = bloques[bloques.length - 1];
+    if(base !== '' && ult && normalizaPila(ult[0].pila) === base){
+      ult.push(g);
+    }else{
+      bloques.push([g]);
+    }
   });
-  return ordenClaves.map(clave => porClave.get(clave).slice().sort((a,b)=>
-    (a.fecha || '').localeCompare(b.fecha || '') || indiceOriginal.get(a) - indiceOriginal.get(b)));
+  return bloques;
 }
 
 // como agruparPorPila, pero además respeta las mezclas manuales (varias pilas de distinto número,
