@@ -2948,7 +2948,7 @@ function mesCalendario(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
-const sinTenor = m => String(m.tenor ?? '').trim() === '';
+const sinTenor = m => String(m.tenor ?? '').trim() === '' && !m.check;
 const nombreMes = m => /^\d{4}-\d{2}/.test(m||'')
   ? `${MESES[Number(m.slice(5,7))-1]} ${m.slice(0,4)}` : '';
 
