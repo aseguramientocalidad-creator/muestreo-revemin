@@ -511,6 +511,11 @@
   .telon.activo{display:flex}
   .panel{background:#fff; border:2px solid var(--t-acento); width:100%; max-width:880px}
   .panel header{padding:16px 20px; border-bottom:2px solid var(--t-acento); background:var(--t-cons-bg); font-weight:bold; font-size:15px}
+  .panel header.form-header-cerrar{display:flex; align-items:stretch; justify-content:space-between; padding:0 0 0 20px}
+  .panel header.form-header-cerrar #form-titulo{padding:16px 12px 16px 0; display:flex; align-items:center}
+  .btn-cerrar-x{border:none; background:#E81123; color:#fff; width:52px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:0 0 auto; transition:background .12s ease}
+  .btn-cerrar-x:hover{background:#C50F1F}
+  .btn-cerrar-x:active{background:#A80000}
   .panel .cuerpo{padding:20px}
   .rejilla{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 18px}
   .rejilla-4{grid-template-columns:repeat(4,1fr)}
@@ -914,12 +919,16 @@
 
 <div class="telon" id="telon">
   <form class="panel" id="formulario" autocomplete="off">
-    <header id="form-titulo">Registrar</header>
+    <header class="form-header-cerrar">
+      <span id="form-titulo">Registrar</span>
+      <button type="button" class="btn-cerrar-x" id="btn-cerrar-form-x" aria-label="Cerrar formulario" title="Cerrar">
+        <svg viewBox="0 0 14 14" width="14" height="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg>
+      </button>
+    </header>
     <div class="cuerpo" id="form-cuerpo"></div>
     <footer>
       <button type="button" class="btn" id="btn-cancelar">Cancelar</button>
       <button type="button" class="btn" id="btn-misma-orden" style="display:none">Guardar y agregar otra pila de esta orden</button>
-      <button type="button" class="btn" id="btn-finalizar-aliment" style="display:none">Finalizar</button>
       <button type="submit" class="btn btn-primario" id="btn-guardar">Guardar</button>
     </footer>
   </form>
@@ -3818,14 +3827,16 @@ function enlazarAcciones(zona){
 /* ---------- formulario ---------- */
 $('#btn-nuevo').addEventListener('click', ()=> abrirFormulario(null));
 $('#btn-cancelar').addEventListener('click', cerrarFormulario);
-$('#btn-finalizar-aliment').addEventListener('click', finalizarAlimentacion);
+$('#btn-cerrar-form-x').addEventListener('click', ()=>{
+  if(ESTADO.modulo === 'alimentacion' && ESTADO.editando === null) finalizarAlimentacion();
+  else cerrarFormulario();
+});
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ cerrarFormulario(); cerrarDialogoExport(); cerrarPopoverFiltro(); } });
 
 function abrirFormulario(indice, base){
   ESTADO.editando = indice;
   $('#formulario').style.maxWidth = '';
   $('#btn-misma-orden').style.display = (ESTADO.modulo === 'patio') ? '' : 'none';
-  $('#btn-finalizar-aliment').style.display = (ESTADO.modulo === 'alimentacion' && indice === null) ? '' : 'none';
   $('#btn-cancelar').style.display = (ESTADO.modulo === 'alimentacion' && indice === null) ? 'none' : '';
   if(ESTADO.modulo === 'patio') formularioPatio(indice, base);
   else if(ESTADO.modulo === 'proceso') formularioProceso(indice);
