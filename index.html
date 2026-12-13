@@ -175,7 +175,12 @@
   }
   .btn.btn-excel:hover{filter:brightness(1.08)}
   .btn.btn-excel:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.2)}
-  .btn.btn-excel.btn-excel-compacto{padding:8px 14px; line-height:1.15; font-size:13px}
+  .btn.btn-excel.btn-excel-compacto{padding:5px 10px; gap:6px; line-height:1.1; font-size:11px; text-transform:none; border-radius:18px}
+  .btn.btn-excel.btn-excel-compacto svg{width:16px; height:16px}
+  .fila-meses-aliment{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; margin-bottom:10px}
+  .fila-meses-aliment .carpetas-mes{margin:0; flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:4px}
+  .fila-meses-aliment .carpeta-verde{padding:5px 7px; font-size:11px; white-space:nowrap}
+  .slot-btn-csv{flex:0 0 auto; margin-left:auto}
   .btn-pdf{display:inline-flex; align-items:center; gap:8px; font-weight:bold}
   .btn{border:1px solid var(--t-acento); background:#fff; color:#000; padding:8px 14px; font-size:13px; cursor:pointer}
   .btn:hover{background:var(--t-hover)}
@@ -2739,12 +2744,12 @@ function pintarTopAliment(){
     pintar();
   }));
 }
-// fila de MES (Enero a Diciembre), arriba de la tabla
+// fila de MES (Enero a Diciembre), arriba de la tabla, con espacio a la derecha para "Descargar Alimentacion"
 function filaMesesAliment(){
-  return `<div class="carpetas carpetas-mes">` + MESES.map((nom,i)=>{
+  return `<div class="fila-meses-aliment"><div class="carpetas carpetas-mes">` + MESES.map((nom,i)=>{
     const m = `${ESTADO.anioAliment}-${String(i+1).padStart(2,'0')}`;
     return `<button class="carpeta carpeta-verde" data-mes-aliment="${m}" aria-pressed="${m === ESTADO.mesAliment}">${esc(nom)}</button>`;
-  }).join('') + `</div>`;
+  }).join('') + `</div><div class="slot-btn-csv"></div></div>`;
 }
 // fila de DÍAS del mes elegido + Línea 1/2, arriba de la tabla
 function filaDiasYLineaAliment(){
@@ -2763,6 +2768,8 @@ function filaDiasYLineaAliment(){
   `</div>`;
 }
 function enlazarCarpetasAliment(zona){
+  const slotCsv = zona.querySelector('.slot-btn-csv');
+  if(slotCsv && ESTADO.anioAliment){ slotCsv.appendChild($('#btn-csv')); }
   // en el Inicio (botón HORAS) Línea 1/2 conservan su función de siempre: abrir el formulario
   // de registro con esa línea elegida
   zona.querySelectorAll('[data-linea-inicio]').forEach(b => b.addEventListener('click', ()=>{
