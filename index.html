@@ -963,7 +963,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-         doc, getDoc, setDoc, onSnapshot }
+         doc, getDoc, setDoc, onSnapshot, writeBatch }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 /* ---------- conexión con Firestore ---------- */
@@ -994,14 +994,52 @@ async function iniciarNube(){
 window.addEventListener('online',  ()=> marcarEstado(DB ? 'datos en la nube' : 'sin conectar a la nube'));
 window.addEventListener('offline', ()=> marcarEstado('sin señal · se sincroniza al volver'));
 
+// lee un documento de Firestore aunque esté dividido en partes (__p0, __p1, ...) por superar 1 MB
+async function leerDocCompleto(clave, snap){
+  const data = snap.data() || {};
+  const nPartes = Number(data.partes || 0);
+  if(nPartes > 0){
+    const snaps = await Promise.all(
+      Array.from({length: nPartes}, (_, i) => getDoc(doc(DB, COLECCION, `${clave}__p${i}`)))
+    );
+    const todos = [];
+    for(const ps of snaps){
+      if(ps.exists()){
+        const arr = JSON.parse(ps.data().valor || '[]');
+        if(Array.isArray(arr)) todos.push(...arr);
+      }
+    }
+    return todos;
+  }
+  return JSON.parse(data.valor || '[]');
+}
+
+// divide un arreglo grande en bloques JSON de hasta maxBytes cada uno (límite Firestore = 1 MB/doc)
+function dividirEnPartes(datos, maxBytes){
+  const partes = [];
+  let actual = [], bytes = 2;
+  for(const item of datos){
+    const s = JSON.stringify(item);
+    const b = new Blob([s]).size + 1;
+    if(actual.length && bytes + b > maxBytes){
+      partes.push(JSON.stringify(actual));
+      actual = [item]; bytes = 2 + b;
+    }else{
+      actual.push(item); bytes += b;
+    }
+  }
+  if(actual.length || !partes.length) partes.push(JSON.stringify(actual));
+  return partes;
+}
+
 // escucha los cambios que hagan otros equipos sobre la clave abierta
 function escucharClave(clave, alCambiar){
   if(escuchaActiva){ escuchaActiva(); escuchaActiva = null; }
   if(!DB) return;
-  escuchaActiva = onSnapshot(doc(DB, COLECCION, clave), snap=>{
+  escuchaActiva = onSnapshot(doc(DB, COLECCION, clave), async snap=>{
     if(!snap.exists() || snap.metadata.hasPendingWrites) return;
     try{
-      const remoto = JSON.parse(snap.data().valor || '[]');
+      const remoto = await leerDocCompleto(clave, snap);
       if(JSON.stringify(remoto) === JSON.stringify(CACHE[clave] || [])) return;
       CACHE[clave] = remoto;
       guardarLocal(clave, remoto);
@@ -1793,7 +1831,7 @@ async function leer(clave){
     try{
       const snap = await getDoc(doc(DB, COLECCION, clave));
       if(snap.exists()){
-        const d = JSON.parse(snap.data().valor || '[]');
+        const d = await leerDocCompleto(clave, snap);
         CACHE[clave] = d; guardarLocal(clave, d); PERSISTE = true;
         return d;
       }
@@ -1828,7 +1866,20 @@ async function escribir(clave, datos){
   let guardado = guardarLocal(clave, datos);
   if(DB){
     try{
-      setDoc(doc(DB, COLECCION, clave), {valor: JSON.stringify(datos), actualizado: Date.now()});
+      const texto = JSON.stringify(datos);
+      const tam = new Blob([texto]).size;
+      const ahora = Date.now();
+      if(Array.isArray(datos) && tam > 650000){
+        const partes = dividirEnPartes(datos, 450000);
+        const batch = writeBatch(DB);
+        partes.forEach((val, i) => {
+          batch.set(doc(DB, COLECCION, `${clave}__p${i}`), {valor: val, actualizado: ahora});
+        });
+        batch.set(doc(DB, COLECCION, clave), {valor: '[]', partes: partes.length, actualizado: ahora});
+        batch.commit().catch(()=>{});
+      }else{
+        setDoc(doc(DB, COLECCION, clave), {valor: texto, partes: 0, actualizado: ahora}).catch(()=>{});
+      }
       guardado = true;                        // Firestore encola el envío si no hay señal
     }catch(e){}
   }else{
