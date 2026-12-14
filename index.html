@@ -370,6 +370,26 @@
     font:inherit; text-transform:uppercase; padding:3px; border-radius:3px}
   .input-tabla-aliment:hover{border-color:var(--gris-suave)}
   .input-tabla-aliment:focus{border-color:var(--t-acento); background:#fff; outline:none}
+  .tabla-alimentacion tbody td.celda-editable-aliment{position:relative}
+  .tabla-alimentacion tbody td.celda-vacia-roja{background:#FFCDD2; box-shadow:inset 0 0 0 1px #E53935}
+  .tabla-alimentacion tbody td.celda-vacia-roja .input-tabla-aliment{background:transparent}
+  .tabla-alimentacion tbody td.celda-vacia-roja .input-tabla-aliment:focus{background:#fff}
+  .btn-toggle-rojo-celda{position:absolute; top:2px; right:2px; width:15px; height:15px; padding:0;
+    border:none; border-radius:50%; background:rgba(198,40,40,.85); color:#fff;
+    font-size:10px; line-height:15px; text-align:center; cursor:pointer;
+    opacity:0; transition:opacity .12s; z-index:2; display:none}
+  .tabla-alimentacion tbody td.celda-vacia-roja .btn-toggle-rojo-celda{display:block}
+  .tabla-alimentacion tbody td.celda-vacia-sin-rojo .btn-toggle-rojo-celda{display:block; background:rgba(100,116,139,.75)}
+  .tabla-alimentacion tbody td.celda-editable-aliment:hover .btn-toggle-rojo-celda,
+  .tabla-alimentacion tbody td.celda-editable-aliment:focus-within .btn-toggle-rojo-celda{opacity:1}
+  .btn-toggle-rojo-celda:hover{filter:brightness(.88)}
+  .btn-resaltar-vacias{margin-left:auto; align-self:center; display:inline-flex; align-items:center; gap:7px;
+    padding:8px 14px; border-radius:999px; font-size:12px; font-weight:bold; cursor:pointer;
+    border:1px solid #C9D6EC; background:#fff; color:#334155; transition:all .15s; white-space:nowrap}
+  .btn-resaltar-vacias:hover{border-color:#94A3B8; background:#F8FAFC}
+  .btn-resaltar-vacias[aria-pressed="true"]{background:#FFEBEE; border-color:#E53935; color:#B71C1C}
+  .btn-resaltar-vacias .pto-rojo{width:9px; height:9px; border-radius:50%; background:#94A3B8; display:inline-block}
+  .btn-resaltar-vacias[aria-pressed="true"] .pto-rojo{background:#E53935}
   .panel-filtro{position:fixed; z-index:200; background:#fff; border:1px solid #9A9A95; box-shadow:0 6px 18px rgba(0,0,0,.25);
     width:230px; max-height:320px; display:flex; flex-direction:column; font-size:13px; color:#000; text-transform:none}
   .panel-filtro .pf-buscar{margin:8px; padding:6px 8px; border:1px solid var(--gris-suave); font-size:12px}
@@ -1333,7 +1353,7 @@ const COLS_PATIO = [
 // pantalla sí conserva TURNO; solo se pidió quitarlo de la exportación)
 const COLS_PATIO_EXPORT = COLS_PATIO.filter(c => c.id !== 'turno');
 
-const ESTADO = {modulo:null, procedencia:'mina_colombia', linea:'L1', filtrosAliment:{}, punto:'*', vista:'registros', desde:'', hasta:'', grupo:'', mesPatio:'', anioAliment:'', mesAliment:'', diaAliment:'', datos:[], filtro:'', editando:null, panel:null, vistaPatio:'datos', patioInicio:true, stockCarpeta:'consolidado'};
+const ESTADO = {modulo:null, procedencia:'mina_colombia', linea:'L1', filtrosAliment:{}, punto:'*', vista:'registros', desde:'', hasta:'', grupo:'', mesPatio:'', anioAliment:'', mesAliment:'', diaAliment:'', datos:[], filtro:'', editando:null, panel:null, vistaPatio:'datos', patioInicio:true, stockCarpeta:'consolidado', resaltarVaciasAliment: (()=>{ try{ return localStorage.getItem('revemin_resaltar_vacias') !== '0'; }catch(_){ return true; } })()};
 
 const $ = s => document.querySelector(s);
 
@@ -2741,7 +2761,13 @@ function pintarTopAliment(){
   const hoyAnio = hoyISO().slice(0,4);
   const anios = [...new Set([hoyAnio, ...ESTADO.datos.filter(r=>r.fecha).map(r=>r.fecha.slice(0,4))])].sort();
   zonaProc.innerHTML = `<button class="proc-btn" data-inicio-aliment="1" aria-pressed="${!ESTADO.anioAliment}">🕐 Horas</button>` +
-    anios.map(a => `<button class="proc-btn" data-anio-aliment-top="${a}" aria-pressed="${a === ESTADO.anioAliment}">${esc(a)}</button>`).join('');
+    anios.map(a => `<button class="proc-btn" data-anio-aliment-top="${a}" aria-pressed="${a === ESTADO.anioAliment}">${esc(a)}</button>`).join('') +
+    `<button type="button" class="btn-resaltar-vacias" id="btn-resaltar-vacias" aria-pressed="${ESTADO.resaltarVaciasAliment}" title="${ESTADO.resaltarVaciasAliment ? 'Clic para quitar el color rojo de las celdas vacías' : 'Clic para resaltar en rojo las celdas vacías'}"><span class="pto-rojo"></span>${ESTADO.resaltarVaciasAliment ? 'Celdas vacías en rojo' : 'Sin color en vacías'}</button>`;
+  zonaProc.querySelector('#btn-resaltar-vacias').addEventListener('click', ()=>{
+    ESTADO.resaltarVaciasAliment = !ESTADO.resaltarVaciasAliment;
+    try{ localStorage.setItem('revemin_resaltar_vacias', ESTADO.resaltarVaciasAliment ? '1' : '0'); }catch(_){}
+    pintar();
+  });
   zonaProc.querySelector('[data-inicio-aliment]').addEventListener('click', ()=>{
     ESTADO.anioAliment = ''; ESTADO.mesAliment = ''; ESTADO.diaAliment = '';
     ESTADO.filtrosAliment = {fecha: new Set()};
@@ -3754,7 +3780,13 @@ function pintarGenerico(){
     const tds = cols.map(c=>{
       if(edItableAliment(c)){
         const v = r[c.id];
-        return `<td><input type="text" inputmode="decimal" autocomplete="off" class="input-tabla-aliment" data-row="${i}" data-campo="${c.id}" value="${v===undefined||v===null||v===''?'':esc(v)}"></td>`;
+        const estaVacia = v===undefined || v===null || String(v).trim()==='';
+        const omitida = !!(r.sinRojo && r.sinRojo[c.id]);
+        const claseRojo = estaVacia && ESTADO.resaltarVaciasAliment
+          ? (omitida ? ' celda-vacia-sin-rojo' : ' celda-vacia-roja')
+          : '';
+        const btnRojo = `<button type="button" class="btn-toggle-rojo-celda" data-row="${i}" data-campo="${c.id}" tabindex="-1" title="${omitida ? 'Volver a resaltar en rojo' : 'Quitar color rojo de esta celda'}">${omitida ? '●' : '×'}</button>`;
+        return `<td class="celda-editable-aliment${claseRojo}"><input type="text" inputmode="decimal" autocomplete="off" class="input-tabla-aliment" data-row="${i}" data-campo="${c.id}" value="${estaVacia?'':esc(v)}">${btnRojo}</td>`;
       }
       return `<td>${esc(valorColumna(c,r))}</td>`;
     }).join('');
@@ -3768,12 +3800,52 @@ function pintarGenerico(){
     enlazarCarpetasAliment(zona);
     zona.querySelectorAll('[data-filtro-col]').forEach(b =>
       b.addEventListener('click', ()=> abrirPopoverFiltro(b.dataset.filtroCol, b)));
+    const actualizarColorCelda = (td, fila, campo, texto) => {
+      const vacia = texto === '';
+      const omitida = !!(fila.sinRojo && fila.sinRojo[campo]);
+      td.classList.toggle('celda-vacia-roja', vacia && ESTADO.resaltarVaciasAliment && !omitida);
+      td.classList.toggle('celda-vacia-sin-rojo', vacia && ESTADO.resaltarVaciasAliment && omitida);
+      const btn = td.querySelector('.btn-toggle-rojo-celda');
+      if(btn){
+        btn.textContent = omitida ? '●' : '×';
+        btn.title = omitida ? 'Volver a resaltar en rojo' : 'Quitar color rojo de esta celda';
+      }
+    };
+    zona.querySelectorAll('.btn-toggle-rojo-celda').forEach(btn => {
+      btn.addEventListener('click', async e=>{
+        e.stopPropagation();
+        const idx = Number(btn.dataset.row);
+        const campo = btn.dataset.campo;
+        const fila = ESTADO.datos[idx];
+        const td = btn.closest('td');
+        const omitida = !(fila.sinRojo && fila.sinRojo[campo]);
+        if(omitida){
+          fila.sinRojo = { ...(fila.sinRojo || {}), [campo]: true };
+        } else if(fila.sinRojo){
+          delete fila.sinRojo[campo];
+          if(!Object.keys(fila.sinRojo).length) delete fila.sinRojo;
+        }
+        actualizarColorCelda(td, fila, campo, td.querySelector('.input-tabla-aliment').value.trim());
+        await escribir(MODULOS.alimentacion.clave, ESTADO.datos);
+        avisar(omitida ? 'Color rojo quitado' : 'Color rojo restaurado');
+      });
+    });
     zona.querySelectorAll('.input-tabla-aliment').forEach(inp => {
+      inp.addEventListener('input', ()=>{
+        const idx = Number(inp.dataset.row);
+        const campo = inp.dataset.campo;
+        actualizarColorCelda(inp.closest('td'), ESTADO.datos[idx], campo, inp.value.trim());
+      });
       inp.addEventListener('change', async ()=>{
         const idx = Number(inp.dataset.row);
         const campo = inp.dataset.campo;
         const texto = inp.value.trim();
         ESTADO.datos[idx][campo] = texto === '' ? '' : num(texto);
+        if(texto !== '' && ESTADO.datos[idx].sinRojo && ESTADO.datos[idx].sinRojo[campo]){
+          delete ESTADO.datos[idx].sinRojo[campo];
+          if(!Object.keys(ESTADO.datos[idx].sinRojo).length) delete ESTADO.datos[idx].sinRojo;
+        }
+        actualizarColorCelda(inp.closest('td'), ESTADO.datos[idx], campo, texto);
         await escribir(MODULOS.alimentacion.clave, ESTADO.datos);
         avisar('Guardado');
       });
