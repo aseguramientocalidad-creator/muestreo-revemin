@@ -591,6 +591,17 @@
   .opcion-export.activa{border-color:var(--t-acento); background:var(--t-cons-bg)}
   #export-proc{width:100%; margin:-2px 0 4px}
   #export-proc:disabled{background:#F2F2F0; color:var(--gris); border-color:var(--gris-suave); cursor:not-allowed}
+  .mezcla-controles{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap}
+  .mezcla-controles select,.mezcla-controles input{padding:7px 10px; border:1px solid var(--gris-suave); border-radius:4px; font-size:13px; background:#fff}
+  .mezcla-controles select{min-width:190px; flex:0 0 auto}
+  .mezcla-controles input{flex:1 1 180px; min-width:160px}
+  .mezcla-sel-resumen{display:none; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; margin-bottom:10px; background:var(--t-cons-bg); border:1px solid var(--t-acento); border-radius:4px; font-size:12px}
+  .mezcla-sel-resumen.con-datos{display:flex}
+  .mezcla-chip{display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid var(--t-acento); border-radius:999px; padding:2px 8px; font-size:12px; color:#000}
+  .mezcla-chip button{border:none; background:none; color:#C62828; font-weight:bold; cursor:pointer; padding:0 2px; font-size:13px; line-height:1}
+  #mezcla-lista{max-height:340px; overflow-y:auto; padding-right:2px}
+  #mezcla-lista .opcion-export{display:flex; align-items:center; gap:10px; padding:9px 12px; margin-bottom:8px}
+  #mezcla-lista .opcion-export.activa{border-color:var(--t-acento); background:var(--t-cons-bg)}
   .subtitulo{margin:22px 0 8px; font-weight:bold; font-size:13px; display:flex; align-items:center; gap:12px}
   .tabla-form{border-collapse:collapse; width:100%; font-size:13px}
   .tabla-form th{background:var(--gris-cab); color:#fff; border:1px solid var(--gris-suave); padding:7px; font-size:12px}
@@ -909,13 +920,18 @@
 </div>
 
 <div class="telon" id="telon-mezcla">
-  <div class="panel" style="max-width:640px">
+  <div class="panel" style="max-width:660px">
     <header>Mezclar pilas</header>
     <div class="cuerpo">
-      <p style="margin:0 0 14px; font-size:13px">Seleccione dos o más pilas del mes abierto para combinarlas. Cada
+      <p style="margin:0 0 12px; font-size:13px">Seleccione dos o más pilas (del mes abierto o de cualquier otro mes) para combinarlas. Cada
         pila conserva su propia fecha, turno, orden y muestras; solo se fusionan en una celda las toneladas húmedas,
         secas, el tenor promedio y el Au contenido, calculados con el peso total de la mezcla. Se puede revertir en
         cualquier momento, quedando cada pila de nuevo por separado.</p>
+      <div class="mezcla-controles">
+        <select id="mezcla-mes" aria-label="Filtrar pilas por mes"></select>
+        <input type="search" id="mezcla-buscar" placeholder="Buscar pila, orden o fecha..." autocomplete="off">
+      </div>
+      <div id="mezcla-sel-resumen" class="mezcla-sel-resumen"></div>
       <div id="mezcla-lista"></div>
     </div>
     <footer>
@@ -3227,7 +3243,7 @@ function pintarPatio(){
   const vistaGraf = ESTADO.vistaPatio === 'graficos';
   const idsMezclas = [...new Set(grupos.filter(g => g.mezclaId).map(g => g.mezclaId))];
   const btnRegistrar = `<button class="link-patio" id="btn-otra-pila">Registrar pila</button>`;
-  const btnMezclar = (!vistaGraf && grupos.length >= 2)
+  const btnMezclar = (!vistaGraf && ESTADO.datos.filter(g => !g.mezclaId).length >= 2)
     ? `<button class="link-patio" id="btn-mezclar-pilas">Mezclar pilas</button>` : '';
   const btnMezclas = idsMezclas.length
     ? `<button class="link-patio" id="btn-mezclas-patio">Mezclas (${idsMezclas.length})</button>`
@@ -3255,6 +3271,7 @@ function pintarPatio(){
       ${ESTADO.filtro ? 'Pruebe con otro término.' : 'Use “Registrar pila” para cargar la primera.'}</div>`;
     $('#btn-otra-pila').addEventListener('click', ()=> abrirFormulario(null));
     enlazarBotonMezclas();
+    enlazarBotonMezclar();
     enlazarCarpetas(zona);
     ponerPie('0 pilas');
     return;
@@ -3385,9 +3402,15 @@ function pintarMezclasPatio(){
   }
 
   const indiceOriginal = new Map(grupos.map((g,i)=>[g,i]));
+  // Si una mezcla combina pilas de meses distintos, al abrir cualquiera de esos meses se traen
+  // TODOS los miembros de esa mezcla desde ESTADO.datos para mostrar y calcular el conjunto completo
   const bloques = idsMezclas.map(id=>{
-    const filas = grupos.filter(g => g.mezclaId === id);
-    return {filas, orden: Math.min(...filas.map(g => indiceOriginal.get(g)))};
+    const filasMes = grupos.filter(g => g.mezclaId === id);
+    const filasTodas = ESTADO.datos
+      .filter(g => g.mezclaId === id)
+      .slice()
+      .sort((a,b)=> claveOrden(a).localeCompare(claveOrden(b)));
+    return {filas: filasTodas, orden: Math.min(...filasMes.map(g => indiceOriginal.get(g)))};
   }).sort((a,b)=> a.orden - b.orden).map(b => b.filas);
 
   const th = COLS_STOCK.map(c=>`<th>${esc(c.etiqueta)}</th>`).join('');
@@ -3987,38 +4010,120 @@ function filaMuestra(m){
 }
 
 /* ---------- mezcla de pilas ---------- */
-// pilas del mes abierto que se pueden mezclar: cualquier registro que todavía no pertenezca
-// a otra mezcla (una pila ya mezclada no puede entrar en una segunda mezcla sin revertir la primera)
-function candidatosMezcla(){
+// pilas disponibles para mezclar de cualquier mes de la procedencia actual: cualquier registro que
+// todavía no pertenezca a otra mezcla (una pila ya mezclada no puede entrar en una segunda mezcla
+// sin revertir la primera). La selección persiste aunque el usuario cambie de mes o filtre en el modal.
+const SELECCION_MEZCLA = new Set();
+
+function candidatosMezcla(mesFiltro){
   return ESTADO.datos
     .filter(g => !g.mezclaId)
-    .filter(g => !ESTADO.mesPatio || (g.fecha || '').slice(0,7) === ESTADO.mesPatio)
+    .filter(g => !mesFiltro || (g.fecha || '').slice(0,7) === mesFiltro)
     .slice()
     .sort((a,b)=> claveOrden(a).localeCompare(claveOrden(b)));
 }
 
-function abrirDialogoMezcla(){
-  const candidatos = candidatosMezcla();
-  if(candidatos.length < 2){ avisar('Necesita al menos dos pilas en este mes para mezclar'); return; }
+function etiquetaMesMezcla(ym){
+  if(!ym || ym.length < 7) return 'Sin fecha';
+  const m = Number(ym.slice(5,7));
+  return `${MESES[m - 1] || ym} ${ym.slice(0,4)}`;
+}
+
+function pintarResumenSeleccionMezcla(){
+  const res = $('#mezcla-sel-resumen');
+  const btn = $('#mezcla-aceptar');
+  const n = SELECCION_MEZCLA.size;
+  btn.textContent = n ? `Mezclar (${n})` : 'Mezclar';
+  if(!n){
+    res.classList.remove('con-datos');
+    res.innerHTML = '';
+    return;
+  }
+  res.classList.add('con-datos');
+  const chips = [...SELECCION_MEZCLA].map(i=>{
+    const g = ESTADO.datos[i];
+    if(!g) return '';
+    return `<span class="mezcla-chip"><b>${esc(g.pila)}</b> (${esc(fechaLegible(g.fecha))})<button type="button" data-quitar-sel="${i}" title="Quitar de la selección">×</button></span>`;
+  }).join('');
+  res.innerHTML = `<span><b>Seleccionadas (${n}):</b></span>${chips}`;
+  res.querySelectorAll('[data-quitar-sel]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      SELECCION_MEZCLA.delete(Number(b.dataset.quitarSel));
+      pintarListaMezcla();
+      pintarResumenSeleccionMezcla();
+    });
+  });
+}
+
+function pintarListaMezcla(){
+  const mesFiltro = $('#mezcla-mes').value;
+  const q = ($('#mezcla-buscar').value || '').trim().toLowerCase();
+  const candidatos = candidatosMezcla(mesFiltro).filter(g=>{
+    if(!q) return true;
+    const texto = `${g.pila||''} ${g.orden||''} ${fechaLegible(g.fecha)} ${g.fecha||''}`.toLowerCase();
+    return texto.includes(q);
+  });
   const lista = $('#mezcla-lista');
+  if(!candidatos.length){
+    lista.innerHTML = `<div style="padding:18px; text-align:center; color:var(--gris); font-size:13px">No hay pilas disponibles con ese filtro.</div>`;
+    return;
+  }
   lista.innerHTML = candidatos.map(g=>{
     const i = ESTADO.datos.indexOf(g);
+    const marcada = SELECCION_MEZCLA.has(i);
     const ton = g.toneladasHumedas === '' || g.toneladasHumedas == null ? '—' : esc(g.toneladasHumedas) + ' t';
-    return `<label class="opcion-export" style="display:block">
-      <input type="checkbox" value="${i}">
-      <span><b>${esc(g.pila)}</b> — ${esc(fechaLegible(g.fecha))} · ${ton}</span></label>`;
+    const ord = g.orden ? ` · ${esc(g.orden)}` : '';
+    return `<label class="opcion-export${marcada ? ' activa' : ''}">
+      <input type="checkbox" value="${i}"${marcada ? ' checked' : ''}>
+      <span><b>${esc(g.pila)}</b><small>${esc(fechaLegible(g.fecha))}${ord} · ${ton}</small></span></label>`;
   }).join('');
+  lista.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const idx = Number(cb.value);
+      if(cb.checked) SELECCION_MEZCLA.add(idx);
+      else SELECCION_MEZCLA.delete(idx);
+      cb.closest('.opcion-export').classList.toggle('activa', cb.checked);
+      pintarResumenSeleccionMezcla();
+    });
+  });
+}
+
+function abrirDialogoMezcla(){
+  const todos = candidatosMezcla('');
+  if(todos.length < 2){ avisar('Necesita al menos dos pilas disponibles para mezclar'); return; }
+  SELECCION_MEZCLA.clear();
+
+  // construir selector de meses disponibles (más reciente primero) + "Todos los meses"
+  const conteoMes = new Map();
+  todos.forEach(g=>{
+    const ym = (g.fecha || '').slice(0,7);
+    conteoMes.set(ym, (conteoMes.get(ym) || 0) + 1);
+  });
+  const mesesOrd = [...conteoMes.keys()].filter(Boolean).sort().reverse();
+  const selMes = $('#mezcla-mes');
+  selMes.innerHTML = `<option value="">Todos los meses (${todos.length})</option>` +
+    mesesOrd.map(ym => `<option value="${esc(ym)}">${esc(etiquetaMesMezcla(ym))} (${conteoMes.get(ym)})</option>`).join('');
+  selMes.value = (ESTADO.mesPatio && conteoMes.has(ESTADO.mesPatio)) ? ESTADO.mesPatio : '';
+  $('#mezcla-buscar').value = '';
+
+  pintarListaMezcla();
+  pintarResumenSeleccionMezcla();
   $('#telon-mezcla').classList.add('activo');
 }
-function cerrarDialogoMezcla(){ $('#telon-mezcla').classList.remove('activo'); }
+function cerrarDialogoMezcla(){
+  SELECCION_MEZCLA.clear();
+  $('#telon-mezcla').classList.remove('activo');
+}
 $('#mezcla-cancelar').addEventListener('click', cerrarDialogoMezcla);
+$('#mezcla-mes').addEventListener('change', pintarListaMezcla);
+$('#mezcla-buscar').addEventListener('input', pintarListaMezcla);
 
 $('#mezcla-aceptar').addEventListener('click', async ()=>{
-  const marcados = [...$('#mezcla-lista').querySelectorAll('input[type=checkbox]:checked')]
-    .map(c => Number(c.value));
+  const marcados = [...SELECCION_MEZCLA];
   if(marcados.length < 2){ avisar('Seleccione al menos dos pilas para mezclar'); return; }
 
-  const miembros = marcados.map(i => ESTADO.datos[i]);
+  const miembros = marcados.map(i => ESTADO.datos[i]).filter(Boolean);
+  if(miembros.length < 2){ avisar('Seleccione al menos dos pilas para mezclar'); return; }
   // no se crea ningún registro nuevo: cada pila conserva su propia fecha, turno, orden y
   // muestras; solo se les marca con un mismo mezclaId para que las columnas de toneladas/tenor
   // se fusionen en una sola celda (agruparBloques + statsBloque se encargan de eso al pintar)
