@@ -177,6 +177,16 @@
   .btn.btn-excel:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.2)}
   .btn.btn-excel.btn-excel-compacto{padding:7px 12px; gap:6px; line-height:1.1; font-size:13px; text-transform:none; border-radius:18px}
   .btn.btn-excel.btn-excel-compacto svg{width:18px; height:18px}
+  .btn.btn-excel.btn-excel-blanco{
+    background-color:#fff;
+    background-image:none;
+    color:#000;
+    text-shadow:none;
+    border:1px solid rgba(0,0,0,.32);
+    box-shadow:0 3px 0 rgba(0,0,0,.22), 0 4px 6px rgba(0,0,0,.15);
+  }
+  .btn.btn-excel.btn-excel-blanco:hover{background-color:#f5f5f5; filter:none}
+  .btn.btn-excel.btn-excel-blanco:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.22), 0 2px 3px rgba(0,0,0,.14)}
   .fila-meses-aliment{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; margin:8px 0 10px}
   .fila-meses-aliment .carpetas-mes{margin:0; padding-left:12px; flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:4px; overflow-x:auto; scrollbar-width:thin}
   .fila-meses-aliment .carpeta-verde,.fila-meses-aliment .carpetas-mes .carpeta{padding:7px 9px; font-size:13px; white-space:nowrap; flex:0 0 auto}
@@ -2761,6 +2771,7 @@ function pintar(){
     ? 'Descargar<br>Alimentacion'
     : (ESTADO.modulo === 'patio' ? 'Descargar Tenores<br>De Patio' : 'Exportar');
   $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion' || ESTADO.modulo === 'patio');
+  $('#btn-csv').classList.toggle('btn-excel-blanco', ESTADO.modulo === 'alimentacion' || ESTADO.modulo === 'patio');
   $('#fila-acciones').appendChild($('#btn-csv'));
   const ocultarExportPatioInicio = ESTADO.modulo === 'patio' && ESTADO.patioInicio;
   $('#btn-csv').style.display = ocultarExportPatioInicio ? 'none' : '';
