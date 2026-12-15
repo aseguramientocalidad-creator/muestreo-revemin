@@ -2757,7 +2757,9 @@ function pintar(){
   // abierto es la pantalla "Stock de Patio" de la barra lateral (no un módulo de ESTADO.modulo),
   // hay que refrescar esa pantalla en vez de la del módulo que haya quedado en ESTADO.modulo
   if($('#modulo-stock-patio')?.classList.contains('activo')) return pintarStockPatio();
-  $('#btn-csv-texto').innerHTML = ESTADO.modulo === 'alimentacion' ? 'Descargar<br>Alimentacion' : 'Exportar';
+  $('#btn-csv-texto').innerHTML = ESTADO.modulo === 'alimentacion'
+    ? 'Descargar<br>Alimentacion'
+    : (ESTADO.modulo === 'patio' ? 'Descargar Tenores<br>De Patio' : 'Exportar');
   $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion' || ESTADO.modulo === 'patio');
   $('#fila-acciones').appendChild($('#btn-csv'));
   const ocultarExportPatioInicio = ESTADO.modulo === 'patio' && ESTADO.patioInicio;
