@@ -2797,7 +2797,7 @@ function carpetasMes(){
   const nombre = m => MESES[Number(m.slice(5,7)) - 1];
   const filaMeses = `<div class="fila-meses-aliment"><div class="carpetas carpetas-mes">` +
     meses.filter(m => m.slice(0,4) === anio).map(m =>
-      `<button class="carpeta" data-mes="${m}" aria-pressed="${m === ESTADO.mesPatio}">${esc(nombre(m))}</button>`
+      `<button class="carpeta carpeta-verde" data-mes="${m}" aria-pressed="${m === ESTADO.mesPatio}">${esc(nombre(m))}</button>`
     ).join('') + `</div><div class="slot-btn-csv"></div></div>`;
 
   return filaAnios + filaMeses;
