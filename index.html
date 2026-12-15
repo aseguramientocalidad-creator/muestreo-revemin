@@ -2311,8 +2311,8 @@ async function pintarColaCipDetalle(){
     </div>`;
 
   const botonesVista = `<div class="fila-controles" style="margin:0 0 18px">
-    <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">GRÁFICO POR HORA</button>
-    <button type="button" class="proc-btn" data-vista-au="mes" aria-pressed="${PUNTUALES_VISTA_AU === 'mes'}">GRÁFICO POR MES</button>
+    <button type="button" class="proc-btn" data-vista-au="hora" aria-pressed="${PUNTUALES_VISTA_AU === 'hora'}">DIARIO</button>
+    <button type="button" class="proc-btn" data-vista-au="mes" aria-pressed="${PUNTUALES_VISTA_AU === 'mes'}">MENSUAL</button>
     <button type="button" class="proc-btn" data-vista-au="datos" aria-pressed="${PUNTUALES_VISTA_AU === 'datos'}" style="background:#8A6A12">DATOS</button>
   </div>`;
 
@@ -2344,6 +2344,152 @@ async function pintarColaCipDetalle(){
   }));
   const btnExportarAuDatos = cont.querySelector('#btn-exportar-au-datos');
   if(btnExportarAuDatos) btnExportarAuDatos.addEventListener('click', ()=> exportarExcelAuSolucionPuntual(p));
+  const btnDescargarPng = cont.querySelector('#btn-descargar-png-puntual');
+  if(btnDescargarPng) btnDescargarPng.addEventListener('click', ()=> descargarGraficoResumenPng(p));
+}
+
+function botonDescargarPngHtml(){
+  return `<button type="button" class="proc-btn btn-excel-blanco" id="btn-descargar-png-puntual" style="display:inline-flex; align-items:center; gap:8px">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2A38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5" fill="#1E2A38" stroke="none"/>
+      <polyline points="21 15 16 10 5 21"/>
+    </svg>
+    Descargar PNG
+  </button>`;
+}
+
+function descargarGraficoResumenPng(p){
+  p = p || PARAM_DEFAULT;
+  const cont = $('#tablero-puntuales-detalle');
+  const panel = cont && cont.querySelector('#colacip-panel-grafico');
+  const svg = panel && panel.querySelector('svg');
+  const card = panel && panel.querySelector('.tarjeta-resumen-au');
+  if(!svg){ avisar('No hay gráfico disponible para descargar.'); return; }
+
+  const vb = (svg.getAttribute('viewBox') || '0 0 1300 560').trim().split(/\s+/).map(Number);
+  const svgW = vb[2] || 1300;
+  const svgH = vb[3] || 560;
+
+  const filas = card ? [...card.querySelectorAll('.resumen-fila')].map(el => ({
+    label: el.dataset.label || '',
+    valor: el.dataset.valor || '',
+    color: el.dataset.color || '#1A1A1A'
+  })) : [];
+
+  const svgClone = svg.cloneNode(true);
+  svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svgClone.setAttribute('width', String(svgW));
+  svgClone.setAttribute('height', String(svgH));
+  const svgStr = new XMLSerializer().serializeToString(svgClone);
+  const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+  const img = new Image();
+  img.onload = ()=>{
+    const scale = 2;
+    const pad = 28;
+    const gap = 28;
+    const cardW = filas.length ? 280 : 0;
+    const totalW = pad + svgW + (cardW ? gap + cardW : 0) + pad;
+    const totalH = pad + Math.max(svgH, 320) + pad;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(totalW * scale);
+    canvas.height = Math.round(totalH * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Fondo blanco limpio
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, totalW, totalH);
+
+    // Gráfico SVG
+    ctx.drawImage(img, pad, pad, svgW, svgH);
+
+    // Tarjeta RESUMEN a la derecha
+    if(filas.length){
+      const cx = pad + svgW + gap;
+      const cy = pad + 18;
+      const rowH = 44;
+      const cardH = 56 + filas.length * rowH + 16;
+      const r = 14;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.08)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(cx + r, cy);
+      ctx.lineTo(cx + cardW - r, cy);
+      ctx.quadraticCurveTo(cx + cardW, cy, cx + cardW, cy + r);
+      ctx.lineTo(cx + cardW, cy + cardH - r);
+      ctx.quadraticCurveTo(cx + cardW, cy + cardH, cx + cardW - r, cy + cardH);
+      ctx.lineTo(cx + r, cy + cardH);
+      ctx.quadraticCurveTo(cx, cy + cardH, cx, cy + cardH - r);
+      ctx.lineTo(cx, cy + r);
+      ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = '#DCDCDC';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('RESUMEN', cx + cardW / 2, cy + 30);
+
+      let y = cy + 56;
+      filas.forEach(f => {
+        ctx.font = '14px Arial, sans-serif';
+        ctx.fillStyle = '#555555';
+        ctx.textAlign = 'left';
+        ctx.fillText(f.label, cx + 20, y + rowH / 2);
+
+        ctx.font = 'bold 15px Arial, sans-serif';
+        ctx.fillStyle = f.color || '#1A1A1A';
+        ctx.textAlign = 'right';
+        ctx.fillText(f.valor, cx + cardW - 20, y + rowH / 2);
+
+        ctx.strokeStyle = '#EEEEEE';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + 18, y + rowH);
+        ctx.lineTo(cx + cardW - 18, y + rowH);
+        ctx.stroke();
+        y += rowH;
+      });
+    }
+
+    const limpio = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    const periodo = PUNTUALES_VISTA_AU === 'mes' ? (PUNTUALES_MES_AU || 'mensual') : (PUNTUALES_FECHA_HORA_AU || 'diario');
+    const nombreArchivo = `${limpio(p.titulo)}_${limpio(periodo)}.png`;
+
+    const disparar = url => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    if(canvas.toBlob){
+      canvas.toBlob(blob => {
+        if(!blob){ disparar(canvas.toDataURL('image/png')); return; }
+        const u = URL.createObjectURL(blob);
+        disparar(u);
+        setTimeout(()=> URL.revokeObjectURL(u), 2000);
+      }, 'image/png');
+    } else {
+      disparar(canvas.toDataURL('image/png'));
+    }
+  };
+  img.onerror = ()=> avisar('No se pudo generar la imagen PNG del gráfico.');
+  img.src = svgUrl;
 }
 
 // Tarjeta de resumen (Promedio/Mínimo/Máximo/%CV), fija al lado del gráfico activo.
@@ -2352,9 +2498,9 @@ function tarjetaResumenAu(e, p){
   const dec = p.decimalesResumen ?? 4;
   const sufijo = p.unidad ? ' ' + p.unidad : '';
   const colorCV = e.cv > 40 ? '#C00000' : '#2E7D32';
-  const fila = (k, v, color) => `<div style="display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid #EEE">
+  const fila = (k, v, color) => `<div class="resumen-fila" data-label="${esc(k)}" data-valor="${esc(v)}" data-color="${esc(color || '#1A1A1A')}" style="display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid #EEE">
     <span style="color:#555">${k}</span><strong style="${color ? `color:${color}` : ''}">${v}</strong></div>`;
-  return `<div style="flex:0 0 230px; background:#fff; border:1px solid #E0E0E0; border-radius:14px; padding:18px 20px; align-self:flex-start; box-shadow:0 2px 6px rgba(0,0,0,.06)">
+  return `<div class="tarjeta-resumen-au" style="flex:0 0 230px; background:#fff; border:1px solid #E0E0E0; border-radius:14px; padding:18px 20px; align-self:flex-start; box-shadow:0 2px 6px rgba(0,0,0,.06)">
     <div style="font-weight:bold; text-align:center; margin-bottom:6px; letter-spacing:.3px">RESUMEN</div>
     ${fila('Promedio', fmt(e.media, dec) + sufijo)}
     ${fila('Mínimo', fmt(e.min, dec) + sufijo)}
@@ -2374,17 +2520,20 @@ function renderColaCipVistaHora(p){
     PUNTUALES_FECHA_HORA_AU = fechas[fechas.length - 1];
   }
   const dia = historico.find(d => d.f === PUNTUALES_FECHA_HORA_AU);
-  const selectorFecha = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:16px">
-      <label style="font-weight:bold">Día:</label>
-      <input type="date" id="colacip-fecha-hora" class="control control-corto" value="${esc(PUNTUALES_FECHA_HORA_AU)}"
-        min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
+  const selectorFecha = `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <label style="font-weight:bold">Día:</label>
+        <input type="date" id="colacip-fecha-hora" class="control control-corto" value="${esc(PUNTUALES_FECHA_HORA_AU)}"
+          min="${esc(fechas[0])}" max="${esc(fechas[fechas.length - 1])}">
+      </div>
+      ${dia ? botonDescargarPngHtml() : ''}
     </div>`;
   if(!dia) return selectorFecha + `<div class="vacio"><strong>No hay datos de ${esc(p.texto)} para el ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</strong></div>`;
   const labels = dia.v.length === 12 ? HORAS : dia.v.map((_, i) => `Lectura ${i + 1}`);
   const vals = dia.v;
   const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU), p);
   const e = estad(vals);
-  return selectorFecha + `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
+  return selectorFecha + `<div id="colacip-panel-grafico" style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
       <div style="flex:1 1 700px; max-width:1050px">${grafico}</div>
       ${tarjetaResumenAu(e, p)}
     </div>`;
@@ -2400,11 +2549,14 @@ function renderColaCipVistaMes(p){
   if(!meses.length) return `<div class="vacio"><strong>No hay datos históricos cargados</strong></div>`;
   if(!PUNTUALES_MES_AU || !porMes[PUNTUALES_MES_AU]) PUNTUALES_MES_AU = meses[meses.length - 1];
 
-  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px">` +
+  const selectorMeses = `<div class="carpetas carpetas-mes" style="margin:0 0 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px">
+    <div style="display:flex; flex-wrap:wrap; gap:8px">` +
     meses.map(m => {
       const nombreMes = MESES_HIST[parseInt(m.slice(5, 7), 10)];
       return `<button type="button" class="carpeta carpeta-verde" data-mes-au-full="${m}" aria-pressed="${m === PUNTUALES_MES_AU}">${esc(nombreMes)}</button>`;
-    }).join('') + `</div>`;
+    }).join('') + `</div>
+    ${botonDescargarPngHtml()}
+  </div>`;
 
   const dias = porMes[PUNTUALES_MES_AU].slice().sort((a, b) => a.f.localeCompare(b.f));
   const proms = dias.map(d => d.v.reduce((a, b) => a + b, 0) / d.v.length);
@@ -2414,7 +2566,7 @@ function renderColaCipVistaMes(p){
   const grafico = svgCartaControlColaCIP(diasNum, proms, anio, mes, p);
   const e = estad(proms);
 
-  return selectorMeses + `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
+  return selectorMeses + `<div id="colacip-panel-grafico" style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start">
       <div style="flex:1 1 900px; max-width:1180px">${grafico}</div>
       ${tarjetaResumenAu(e, p)}
     </div>`;
