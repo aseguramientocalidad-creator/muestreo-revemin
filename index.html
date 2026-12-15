@@ -2760,7 +2760,9 @@ function pintar(){
   $('#btn-csv-texto').innerHTML = ESTADO.modulo === 'alimentacion' ? 'Descargar<br>Alimentacion' : 'Exportar';
   $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion');
   $('#fila-acciones').appendChild($('#btn-csv'));
-  $('#btn-csv').style.display = '';
+  const ocultarExportPatioInicio = ESTADO.modulo === 'patio' && ESTADO.patioInicio;
+  $('#btn-csv').style.display = ocultarExportPatioInicio ? 'none' : '';
+  $('#fila-acciones').style.display = ocultarExportPatioInicio ? 'none' : '';
   if(ESTADO.modulo === 'patio') return pintarPatio();
   if(ESTADO.modulo === 'proceso') return pintarProceso();
   if(ESTADO.modulo === 'carbon') return pintarCarbon();
