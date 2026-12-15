@@ -177,9 +177,9 @@
   .btn.btn-excel:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.2)}
   .btn.btn-excel.btn-excel-compacto{padding:7px 12px; gap:6px; line-height:1.1; font-size:13px; text-transform:none; border-radius:18px}
   .btn.btn-excel.btn-excel-compacto svg{width:18px; height:18px}
-  .fila-meses-aliment{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; margin-bottom:10px}
-  .fila-meses-aliment .carpetas-mes{margin:0; flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:4px}
-  .fila-meses-aliment .carpeta-verde{padding:7px 9px; font-size:13px; white-space:nowrap}
+  .fila-meses-aliment{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; margin:8px 0 10px}
+  .fila-meses-aliment .carpetas-mes{margin:0; padding-left:12px; flex:1 1 auto; min-width:0; flex-wrap:nowrap; gap:4px; overflow-x:auto; scrollbar-width:thin}
+  .fila-meses-aliment .carpeta-verde,.fila-meses-aliment .carpetas-mes .carpeta{padding:7px 9px; font-size:13px; white-space:nowrap; flex:0 0 auto}
   .slot-btn-csv{flex:0 0 auto; margin-left:auto}
   .btn-pdf{display:inline-flex; align-items:center; gap:8px; font-weight:bold}
   .btn{border:1px solid var(--t-acento); background:#fff; color:#000; padding:8px 14px; font-size:13px; cursor:pointer}
@@ -2758,7 +2758,7 @@ function pintar(){
   // hay que refrescar esa pantalla en vez de la del módulo que haya quedado en ESTADO.modulo
   if($('#modulo-stock-patio')?.classList.contains('activo')) return pintarStockPatio();
   $('#btn-csv-texto').innerHTML = ESTADO.modulo === 'alimentacion' ? 'Descargar<br>Alimentacion' : 'Exportar';
-  $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion');
+  $('#btn-csv').classList.toggle('btn-excel-compacto', ESTADO.modulo === 'alimentacion' || ESTADO.modulo === 'patio');
   $('#fila-acciones').appendChild($('#btn-csv'));
   const ocultarExportPatioInicio = ESTADO.modulo === 'patio' && ESTADO.patioInicio;
   $('#btn-csv').style.display = ocultarExportPatioInicio ? 'none' : '';
@@ -2793,16 +2793,21 @@ function carpetasMes(){
   ).join('') + `</div>`;
 
   const nombre = m => MESES[Number(m.slice(5,7)) - 1];
-  const filaMeses = `<div class="carpetas carpetas-mes">` +
+  const filaMeses = `<div class="fila-meses-aliment"><div class="carpetas carpetas-mes">` +
     meses.filter(m => m.slice(0,4) === anio).map(m =>
       `<button class="carpeta" data-mes="${m}" aria-pressed="${m === ESTADO.mesPatio}">${esc(nombre(m))}</button>`
-    ).join('') + `</div>`;
+    ).join('') + `</div><div class="slot-btn-csv"></div></div>`;
 
   return filaAnios + filaMeses;
 }
 
 
 function enlazarCarpetas(zona){
+  const slotCsv = zona.querySelector('.slot-btn-csv');
+  if(slotCsv){
+    slotCsv.appendChild($('#btn-csv'));
+    $('#fila-acciones').style.display = 'none';
+  }
   zona.querySelectorAll('[data-mes]').forEach(b => b.addEventListener('click', ()=>{
     ESTADO.mesPatio = b.dataset.mes; pintar();
   }));
