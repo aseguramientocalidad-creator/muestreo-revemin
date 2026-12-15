@@ -2260,9 +2260,70 @@ const ETIQUETAS_PARAM = {
 };
 const ORDEN_PARAMS = ['au', 'as', 'ph', 'cn', 'ca'];
 
+// Límites de control por punto y parámetro:
+// - tipo:'semaforo' -> 3 líneas (target/tolerable/alarma) como Au Solución en Cola CIP
+// - tipo:'rango'    -> banda aceptable entre limMin y limMax (fuera de rango en rojo)
+// - tipo:'max'      -> límite máximo permitido limMax (por encima en rojo)
+const LIMITES_PUNTUALES = {
+  'R-075-074|au': {tipo:'semaforo', target:0.05, tolerable:0.08, alarma:0.10, decLim:2},
+  'R-075-074|ph': {tipo:'rango',    limMin:9.3,  limMax:10.5, decLim:1},
+  'R-075-074|cn': {tipo:'max',      limMax:0.100, decLim:3},
+  'R-069-068|ph': {tipo:'rango',    limMin:10.5, limMax:11.5, decLim:1},
+  'R-069-068|cn': {tipo:'rango',    limMin:0.25, limMax:0.35, decLim:2},
+};
+
+function colorValorRef(v, p){
+  const BLUE = '#2E75B6', ORANGE = '#ED7D31', RED = '#C00000';
+  if(!p || !p.conReferencias) return BLUE;
+  if(p.tipoRef === 'rango') return (v < p.limMin || v > p.limMax) ? RED : BLUE;
+  if(p.tipoRef === 'max') return v > p.limMax ? RED : BLUE;
+  return v >= p.alarma ? RED : (v >= p.tolerable ? ORANGE : BLUE);
+}
+
+function dibujarRefsSvg(p, mL, W, mR, H, py){
+  if(!p || !p.conReferencias) return {fondo:'', lineas:'', leyenda:''};
+  const GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000';
+  const suf = p.unidad ? ' ' + p.unidad : '';
+  const dl = p.decLim ?? 2;
+  const refLinea = (v, color, dash) =>
+    `<line x1="${mL}" y1="${py(v).toFixed(1)}" x2="${W - mR}" y2="${py(v).toFixed(1)}" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+  const ly = H - 10;
+
+  if(p.tipoRef === 'rango'){
+    const yTop = py(p.limMax), yBot = py(p.limMin);
+    const fondo = `<rect x="${mL}" y="${yTop.toFixed(1)}" width="${(W - mL - mR).toFixed(1)}" height="${Math.max(0, yBot - yTop).toFixed(1)}" fill="rgba(46,125,50,0.08)"/>`;
+    const lineas = refLinea(p.limMin, GREEN, '7,5') + refLinea(p.limMax, RED, '7,5');
+    const anchoItem = 175, x0 = (W - anchoItem * 2) / 2, x1 = x0 + anchoItem;
+    const leyenda =
+      `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2" stroke-dasharray="6,4"/>` +
+      `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">Mín: ${p.limMin.toFixed(dl)}${esc(suf)}</text>` +
+      `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>` +
+      `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">Máx: ${p.limMax.toFixed(dl)}${esc(suf)}</text>`;
+    return {fondo, lineas, leyenda};
+  }
+  if(p.tipoRef === 'max'){
+    const lineas = refLinea(p.limMax, RED, '7,5');
+    const x0 = W / 2 - 75;
+    const leyenda =
+      `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>` +
+      `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">Máx: ${p.limMax.toFixed(dl)}${esc(suf)}</text>`;
+    return {fondo:'', lineas, leyenda};
+  }
+  const lineas = refLinea(p.target, GREEN, null) + refLinea(p.tolerable, ORANGE, '7,5') + refLinea(p.alarma, RED, '7,5');
+  const anchoItem = 150, inicio = (W - anchoItem * 3) / 2;
+  const x0 = inicio, x1 = inicio + anchoItem, x2 = inicio + anchoItem * 2;
+  const leyenda =
+    `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>` +
+    `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${p.target.toFixed(dl)}${esc(suf)}</text>` +
+    `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>` +
+    `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${p.tolerable.toFixed(dl)}${esc(suf)}</text>` +
+    `<line x1="${x2}" y1="${ly}" x2="${x2 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>` +
+    `<text x="${x2 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${p.alarma.toFixed(dl)}${esc(suf)}</text>`;
+  return {fondo:'', lineas, leyenda};
+}
+
 // Construye la lista de parámetros disponibles para un punto (solo los que tengan
-// dataset real cargado), en el orden fijo au/as/ph/cn/ca. Por ahora, AU SOLUCION de
-// Cola CIP es el único con líneas de control de referencia (0.05/0.08/0.10 mg/L).
+// dataset real cargado), en el orden fijo au/as/ph/cn/ca.
 function parametrosDisponiblesPunto(puntoCod){
   const datos = DATOS_PUNTO[puntoCod];
   if(!datos) return [];
@@ -2270,14 +2331,19 @@ function parametrosDisponiblesPunto(puntoCod){
   const nombre = punto ? punto.nom : puntoCod;
   return ORDEN_PARAMS.filter(k => datos[k] && datos[k].length).map(k=>{
     const e = ETIQUETAS_PARAM[k];
-    const conReferencias = puntoCod === 'R-075-074' && k === 'au';
+    const lim = LIMITES_PUNTUALES[`${puntoCod}|${k}`];
+    const conReferencias = !!lim;
     return {
       k, texto: e.texto, historico: () => datos[k], unidad: e.unidad,
       decimalesResumen: e.decimalesResumen, decimalesDatos: e.decimalesDatos,
       titulo: `${e.tituloBase} — ${nombre}`, etiquetaEje: e.etiquetaEje, conReferencias,
-      target: conReferencias ? 0.05 : undefined,
-      tolerable: conReferencias ? 0.08 : undefined,
-      alarma: conReferencias ? 0.10 : undefined,
+      tipoRef: lim ? lim.tipo : undefined,
+      decLim: lim ? lim.decLim : undefined,
+      limMin: lim ? lim.limMin : undefined,
+      limMax: lim ? lim.limMax : undefined,
+      target: lim ? lim.target : undefined,
+      tolerable: lim ? lim.tolerable : undefined,
+      alarma: lim ? lim.alarma : undefined,
     };
   });
 }
@@ -2605,7 +2671,7 @@ function renderColaCipVistaDatos(p){
     const chevron = abierto ? '▾' : '▸';
     const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
     const chips = d.v.map((v, i) => {
-      const color = !p.conReferencias ? '#2E75B6' : (v >= p.alarma ? '#C00000' : (v >= p.tolerable ? '#ED7D31' : '#2E75B6'));
+      const color = colorValorRef(v, p);
       return `<div style="border:1px solid ${color}; border-radius:10px; padding:6px 10px; min-width:70px; text-align:center">
         <div style="font-size:10px; color:#777">${etiquetas[i]}</div>
         <div style="font-weight:bold; color:${color}">${v.toFixed(dec)}</div></div>`;
@@ -2643,24 +2709,29 @@ function escalaEjeAuto(vals){
 function svgCartaControlHora(labels, vals, tituloFecha, p){
   p = p || PARAM_DEFAULT;
   const conRef = !!p.conReferencias;
-  const TARGET = p.target, TOLERABLE = p.tolerable, ALARM = p.alarma;
-  const NAVY = '#1E2A38', GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000', BLUE = '#2E75B6';
+  const NAVY = '#1E2A38';
   if(!vals.length) return `<div class="vacio"><strong>Este día no tiene lecturas de ${esc(p.texto)}</strong></div>`;
 
   const dec = p.decimalesDatos ?? 3;
   const W = 1300, H = conRef ? 560 : 500, mL = 70, mR = 24, mT = 56, mB = conRef ? 80 : 44;
   const n = vals.length;
   let ymin, ymax, paso;
-  if(conRef){
+  if(conRef && p.tipoRef === 'semaforo'){
     ymin = 0; paso = 0.02;
-    ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([ALARM])) * 1.25 / paso) * paso);
+    ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([p.alarma])) * 1.25 / paso) * paso);
+  }else if(conRef && p.tipoRef === 'rango'){
+    ({ymin, ymax, paso} = escalaEjeAuto(vals.concat([p.limMin, p.limMax])));
+  }else if(conRef && p.tipoRef === 'max'){
+    ({ymin, ymax, paso} = escalaEjeAuto(vals.concat([0, p.limMax])));
+    if(ymin < 0) ymin = 0;
   }else{
     ({ymin, ymax, paso} = escalaEjeAuto(vals));
   }
   const px = i => n <= 1 ? (mL + (W - mL - mR) / 2) : mL + i * (W - mL - mR) / (n - 1);
   const py = v => mT + (H - mT - mB) * (1 - (v - ymin) / (ymax - ymin));
 
-  let g = '';
+  const refs = dibujarRefsSvg(p, mL, W, mR, H, py);
+  let g = refs.fondo;
   for(let v = ymin; v <= ymax + 1e-9; v += paso){
     const y = py(v);
     g += `<line x1="${mL}" y1="${y.toFixed(1)}" x2="${W - mR}" y2="${y.toFixed(1)}" stroke="#E6E6E2" stroke-width="1"/>`;
@@ -2672,36 +2743,19 @@ function svgCartaControlHora(labels, vals, tituloFecha, p){
   g += `<text x="${(mL + (W - mR)) / 2}" y="${H - mB + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">HORA</text>`;
   g += `<text x="16" y="${(mT + (H - mT - mB) / 2)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A" transform="rotate(-90 16 ${(mT + (H - mT - mB) / 2)})">${esc(p.etiquetaEje)}</text>`;
 
-  if(conRef){
-    const refLinea = (v, color, dash) => `<line x1="${mL}" y1="${py(v).toFixed(1)}" x2="${W - mR}" y2="${py(v).toFixed(1)}" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
-    g += refLinea(TARGET, GREEN, null);
-    g += refLinea(TOLERABLE, ORANGE, '7,5');
-    g += refLinea(ALARM, RED, '7,5');
-  }
+  g += refs.lineas;
 
   let d = '';
   vals.forEach((v, i)=>{ d += (i === 0 ? 'M ' : 'L ') + px(i).toFixed(1) + ' ' + py(v).toFixed(1) + ' '; });
   g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/>`;
   vals.forEach((v, i)=>{
-    const color = !conRef ? BLUE : (v >= ALARM ? RED : (v >= TOLERABLE ? ORANGE : BLUE));
+    const color = colorValorRef(v, p);
     g += `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
   });
 
   g += `<text x="${W / 2}" y="20" text-anchor="middle" font-size="16" font-weight="bold" fill="#1A1A1A">${esc(p.titulo)}</text>`;
   g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(tituloFecha)}</text>`;
-
-  if(conRef){
-    const ly = H - 10;
-    const anchoItem = 150;
-    const inicioLeyenda = (W - anchoItem * 3) / 2;
-    const x0 = inicioLeyenda, x1 = inicioLeyenda + anchoItem, x2 = inicioLeyenda + anchoItem * 2;
-    g += `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
-    g += `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} ${esc(p.unidad)}</text>`;
-    g += `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
-    g += `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} ${esc(p.unidad)}</text>`;
-    g += `<line x1="${x2}" y1="${ly}" x2="${x2 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
-    g += `<text x="${x2 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} ${esc(p.unidad)}</text>`;
-  }
+  g += refs.leyenda;
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
 }
@@ -5782,23 +5836,28 @@ function pintarProcesoGraficos(){
 function svgCartaControlColaCIP(diasNum, vals, anio, mes, p){
   p = p || PARAM_DEFAULT;
   const conRef = !!p.conReferencias;
-  const TARGET = p.target, TOLERABLE = p.tolerable, ALARM = p.alarma;
   const dec = p.decimalesDatos ?? 3;
-  const NAVY = '#1E2A38', GREEN = '#2E7D32', ORANGE = '#ED7D31', RED = '#C00000', BLUE = '#2E75B6';
+  const NAVY = '#1E2A38';
   const lastDay = new Date(anio, mes, 0).getDate();
 
   const W = 1180, H = conRef ? 420 : 380, mL = 60, mR = 20, mT = 50, mB = conRef ? 70 : 40;
   let ymin, ymax, pasoY;
-  if(conRef){
+  if(conRef && p.tipoRef === 'semaforo'){
     ymin = 0; pasoY = 0.02;
-    ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([ALARM])) * 1.25 / pasoY) * pasoY);
+    ymax = Math.max(0.14, Math.ceil(Math.max.apply(null, vals.concat([p.alarma])) * 1.25 / pasoY) * pasoY);
+  }else if(conRef && p.tipoRef === 'rango'){
+    ({ymin, ymax, paso: pasoY} = escalaEjeAuto(vals.concat([p.limMin, p.limMax])));
+  }else if(conRef && p.tipoRef === 'max'){
+    ({ymin, ymax, paso: pasoY} = escalaEjeAuto(vals.concat([0, p.limMax])));
+    if(ymin < 0) ymin = 0;
   }else{
     ({ymin, ymax, paso: pasoY} = escalaEjeAuto(vals));
   }
   const px = d => mL + (d - 1) * (W - mL - mR) / Math.max(1, lastDay - 1);
   const py = v => mT + (H - mT - mB) * (1 - (v - ymin) / (ymax - ymin));
 
-  let g = '';
+  const refs = dibujarRefsSvg(p, mL, W, mR, H, py);
+  let g = refs.fondo;
   // grilla y eje Y
   for(let v = ymin; v <= ymax + 1e-9; v += pasoY){
     const y = py(v);
@@ -5813,12 +5872,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes, p){
   g += `<text x="16" y="${(mT + (H - mT - mB) / 2)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A" transform="rotate(-90 16 ${(mT + (H - mT - mB) / 2)})">${esc(p.etiquetaEje)}</text>`;
 
   // líneas de referencia fijas
-  if(conRef){
-    const refLinea = (v, color, dash) => `<line x1="${mL}" y1="${py(v).toFixed(1)}" x2="${W - mR}" y2="${py(v).toFixed(1)}" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
-    g += refLinea(TARGET, GREEN, null);
-    g += refLinea(TOLERABLE, ORANGE, '7,5');
-    g += refLinea(ALARM, RED, '7,5');
-  }
+  g += refs.lineas;
 
   // línea de datos (conecta los días con dato, respetando su posición real en el eje X)
   let d = '', primero = true;
@@ -5832,7 +5886,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes, p){
   // puntos coloreados según la zona (si no hay referencias, un solo color)
   diasNum.forEach((dia, i)=>{
     const v = vals[i];
-    const color = !conRef ? BLUE : (v >= ALARM ? RED : (v >= TOLERABLE ? ORANGE : BLUE));
+    const color = colorValorRef(v, p);
     g += `<circle cx="${px(dia).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="${color}" stroke="white" stroke-width="1"/>`;
   });
 
@@ -5841,18 +5895,7 @@ function svgCartaControlColaCIP(diasNum, vals, anio, mes, p){
   g += `<text x="${W / 2}" y="38" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A1A1A">${esc(MESES_HIST[mes])} ${anio}</text>`;
 
   // leyenda, centrada horizontalmente en el gráfico
-  if(conRef){
-    const ly = H - 10;
-    const anchoItem = 150;
-    const inicioLeyenda = (W - anchoItem * 3) / 2;
-    const x0 = inicioLeyenda, x1 = inicioLeyenda + anchoItem, x2 = inicioLeyenda + anchoItem * 2;
-    g += `<line x1="${x0}" y1="${ly}" x2="${x0 + 28}" y2="${ly}" stroke="${GREEN}" stroke-width="2"/>`;
-    g += `<text x="${x0 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TARGET.toFixed(2)} ${esc(p.unidad)}</text>`;
-    g += `<line x1="${x1}" y1="${ly}" x2="${x1 + 28}" y2="${ly}" stroke="${ORANGE}" stroke-width="2" stroke-dasharray="6,4"/>`;
-    g += `<text x="${x1 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${TOLERABLE.toFixed(2)} ${esc(p.unidad)}</text>`;
-    g += `<line x1="${x2}" y1="${ly}" x2="${x2 + 28}" y2="${ly}" stroke="${RED}" stroke-width="2" stroke-dasharray="6,4"/>`;
-    g += `<text x="${x2 + 34}" y="${ly + 4}" font-size="11" fill="#1A1A1A">${ALARM.toFixed(2)} ${esc(p.unidad)}</text>`;
-  }
+  g += refs.leyenda;
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px; background:#fff">${g}</svg>`;
 }
