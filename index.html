@@ -1146,7 +1146,7 @@ function procedenciaDePila(r){
   // códigos → "Rampa Mezcla"; si no, la regla normal le quitaría solo el último número y
   // dejaría "Rampa Mezcla P-201, P-" (roto)
   if(/mezcla/i.test(t)){
-    const sinCodigos = t.replace(/\s*P?\s*-?\s*\d+(\s*[,;]\s*P?\s*-?\s*\d+)*\s*$/i, '').trim();
+    const sinCodigos = t.replace(/\s*P?\s*-?\s*\d+((?:\s*[,;]\s*|\s+)P?\s*-?\s*\d+)*\s*$/i, '').trim();
     return sinCodigos || t;
   }
   return t.replace(/[\s#-]*\d+\s*$/, '').trim() || t;
@@ -1573,10 +1573,11 @@ function normalizarPilaMezcla(pila, procedencia){
   const codigos = (t.match(/\d+/g) || []).map(n => String(Number(n)));
   if(codigos.length < 2){
     alert(`La mezcla "${t}" debe combinar al menos DOS pilas.\n\n`+
-      `Escríbala con los códigos de las pilas separados por coma, por ejemplo: "Mezcla P-201, P-202".`);
+      `Escríbala con los códigos de las pilas separados por espacio, por ejemplo: "Mezcla P-201 P-202".`);
     return undefined;
   }
   const lista = codigos.map(n => 'P-' + n.padStart(3, '0')).join(', ');
+  const listaEsp = codigos.map(n => 'P-' + n.padStart(3, '0')).join(' ');
   const procLimpia = String(procedencia ?? '').trim().toUpperCase().replace(/_/g, ' ');
   const esSosa = /SOSA\s*M[EI]+NDEZ/.test(procLimpia);
   const esColombia = procLimpia === 'MINA COLOMBIA';
@@ -1585,11 +1586,26 @@ function normalizarPilaMezcla(pila, procedencia){
     if(/rampa/i.test(t)) return 'Rampa Mezcla ' + lista;
     if(/skip/i.test(t)) return 'Skip Mezcla ' + lista;
     alert(`Escribió la mezcla "${t}" sin especificar si es de RAMPA o de SKIP.\n\n`+
-      `Por favor, escríbala como "Rampa Mezcla ${lista}" o "Skip Mezcla ${lista}".`);
+      `Por favor, escríbala como "Rampa Mezcla ${listaEsp}" o "Skip Mezcla ${listaEsp}".`);
     return undefined;
   }
   // otra procedencia: mezcla genérica, se respeta el texto solo con los códigos normalizados
   return 'Mezcla ' + lista;
+}
+
+// Al hacer clic en un botón de sugerencia de pila ("Mezcla P-", "Rampa Mezcla P-", etc.):
+// si el campo ya tiene una mezcla con al menos un número (ej. "Mezcla P-201"), agrega " P-"
+// al final para facilitar escribir la siguiente pila separada por espacio sin borrar lo anterior.
+function aplicarSugerenciaPila(input, texto){
+  const actual = input.value.trim();
+  if(/mezcla\s+P-$/i.test(texto) && /mezcla/i.test(actual) && /\d$/.test(actual)){
+    input.value = actual + ' P-';
+  }else{
+    input.value = texto;
+  }
+  input.focus();
+  const len = input.value.length;
+  if(input.setSelectionRange) input.setSelectionRange(len, len);
 }
 
 // valida/normaliza el nombre de pila escrito en Alimentación (misma regla que Patio): corrige
@@ -4527,8 +4543,7 @@ function formularioPatio(indice, base){
   // sugerencias "Skip"/"Rampa" en Mina Colombia, igual que en Alimentación
   $('#form-cuerpo').querySelectorAll('.sugerir-pila-patio').forEach(b => b.addEventListener('click', ()=>{
     const inPila = $('#form-cuerpo').querySelector('[name=pila]');
-    inPila.value = b.dataset.texto;
-    inPila.focus();
+    aplicarSugerenciaPila(inPila, b.dataset.texto);
   }));
   $('#btn-agregar-codigo').addEventListener('click', ()=>{
     tbody.insertAdjacentHTML('beforeend', filaMuestra({}));
@@ -4677,8 +4692,7 @@ function formularioGenerico(indice, base){
       const boton = e.target.closest('.sugerir-pila');
       if(!boton) return;
       const input = $('#form-cuerpo [name=codigoPatio]');
-      input.value = boton.dataset.texto;
-      input.focus();
+      aplicarSugerenciaPila(input, boton.dataset.texto);
     });
   }else{
     $('#form-cuerpo').innerHTML = '<div class="rejilla">' + campos.map(renderCampo).join('') + '</div>';
@@ -4780,8 +4794,7 @@ function formularioAlimentacionNuevo(base){
     const botonPila = e.target.closest('.sugerir-pila');
     if(botonPila){
       const input = botonPila.closest('.celda-proc').querySelector('[name=codigoPatio]');
-      input.value = botonPila.dataset.texto;
-      input.focus();
+      aplicarSugerenciaPila(input, botonPila.dataset.texto);
       return;
     }
     // "Limpiar": borra esta pila completa (Procedencia, Pila y todas sus filas de lecturas, hasta
@@ -5138,7 +5151,7 @@ $('#formulario').addEventListener('submit', async e=>{
         if(canonMz !== null) g.pila = canonMz;
       }else{
         alert(`Escribió "${g.pila}".\n\nEn Mina Sosa Méndez la pila debe ser solo un número (ej. "182"), sin texto.\n\n`+
-          `Si es una mezcla de varias pilas, escríbala como "Mezcla P-201, P-202".`);
+          `Si es una mezcla de varias pilas, escríbala como "Mezcla P-201 P-202".`);
         return;
       }
     }
