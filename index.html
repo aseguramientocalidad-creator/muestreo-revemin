@@ -40,6 +40,62 @@
 
   .menu{padding:48px 24px 64px; max-width:1040px; margin:0 auto}
   #menu-puntuales-detalle{max-width:1440px}
+  #menu-puntuales-registrar{max-width:1180px}
+  .puntuales-acciones-top{display:flex; justify-content:center; margin:0 0 28px}
+  .btn-registrar-puntuales{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background-color:#1D9A6C; padding:13px 26px; font-size:14px;
+  }
+  .puntuales-reg-barra{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:12px; margin:0 0 16px; padding:12px 16px; background:#fff;
+    border:1px solid #D8DEE9; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.05);
+  }
+  .puntuales-reg-barra-izq{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .puntuales-reg-barra-der{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .puntuales-reg-barra label{font-weight:bold; font-size:13px; color:#1E2A38}
+  .puntuales-reg-fecha{
+    padding:7px 10px; border:1.5px solid #B0BEC5; border-radius:8px;
+    font-family:inherit; font-size:13px; font-weight:bold; color:#111; background:#fff;
+  }
+  .planilla-puntuales-wrap{
+    background:#fff; border-radius:12px; padding:14px;
+    box-shadow:0 4px 16px rgba(0,0,0,.08); overflow-x:auto;
+  }
+  .planilla-puntuales{
+    width:100%; min-width:780px; border-collapse:collapse;
+    font-family:Calibri, "Segoe UI", Arial, sans-serif; font-size:14px; color:#111; background:#fff;
+  }
+  .planilla-puntuales th,.planilla-puntuales td{
+    border:1.5px solid #222; padding:4px 6px; text-align:center; vertical-align:middle;
+  }
+  .planilla-puntuales .sep-verde{border-left:3px solid #1E5631 !important}
+  .planilla-puntuales .hdr-titulo{background:#E7E6E6; font-size:18px; font-weight:bold; letter-spacing:.3px}
+  .planilla-puntuales .hdr-hora{background:#D9E1F2; padding:6px 8px}
+  .planilla-puntuales .hdr-liq{background:#DDEBF7; font-weight:bold; font-size:13px}
+  .planilla-puntuales .hdr-sol{background:#D9D9D9; font-weight:bold; font-size:13px}
+  .planilla-puntuales .hdr-sub{background:#F2F2F2; font-weight:bold; font-size:13px}
+  .planilla-puntuales .hdr-au{background:#FFFF00; font-weight:bold; color:#000}
+  .planilla-puntuales .col-desc{text-align:left; font-weight:bold; padding-left:10px; white-space:nowrap; background:#fff}
+  .planilla-puntuales .col-cod{font-weight:bold; white-space:nowrap; background:#fff}
+  .planilla-puntuales .hora-manual-wrap{display:flex; align-items:center; justify-content:center; gap:8px}
+  .planilla-puntuales .hora-manual-lbl{font-size:12px; font-weight:bold; text-transform:uppercase; color:#334155}
+  .planilla-puntuales .hora-manual-input{
+    width:120px; text-align:center; font-size:17px; font-weight:bold; color:#111;
+    background:#fff; border:2px solid #185FA5; border-radius:6px; padding:3px 8px; outline:none;
+  }
+  .planilla-puntuales .hora-manual-input:focus{box-shadow:0 0 0 3px rgba(24,95,165,.25)}
+  .planilla-puntuales .cell-input{
+    width:100%; min-width:60px; border:none; outline:none; background:transparent;
+    text-align:center; font-family:inherit; font-size:14px; font-weight:600; color:#111; padding:3px 2px;
+  }
+  .planilla-puntuales .cell-input:focus{background:#EFF6FF; box-shadow:inset 0 0 0 2px #2563EB; border-radius:2px}
+  .planilla-puntuales .cell-input::placeholder{color:#9CA3AF; font-weight:normal}
+  .planilla-puntuales .alerta-amarilla{background:#FFEB9C !important; color:#9C6500 !important}
+  .planilla-puntuales .alerta-roja{background:#FFC7CE !important; color:#9C0006 !important}
+  .planilla-puntuales .cell-disabled{background:#F9FAFB; color:#9CA3AF}
+  .planilla-puntuales .recup-hdr{background:#F2F2F2; font-weight:bold; font-size:13px}
+  .planilla-puntuales .recup-val{background:#fff; font-weight:bold; font-size:16px; color:#111}
   .sidebar{
     position:fixed; left:0; top:0; bottom:0; width:96px; z-index:40;
     background:#201c4e; display:flex; flex-direction:column; align-items:center;
@@ -765,7 +821,60 @@
   <div class="banda">
     <button type="button" class="proc-btn" id="volver-puntuales-parametros" style="position:fixed; top:16px; left:112px; z-index:50">&larr; Volver</button>
   </div>
+  <div class="puntuales-acciones-top">
+    <button type="button" class="proc-btn btn-registrar-puntuales" id="btn-registrar-puntuales">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      REGISTRAR DATOS
+    </button>
+  </div>
   <div class="tablero" id="tablero-puntuales-parametros"></div>
+</main>
+
+<main class="menu" id="menu-puntuales-registrar" style="display:none">
+  <div class="banda">
+    <button type="button" class="proc-btn" id="volver-puntuales-registrar" style="position:fixed; top:16px; left:112px; z-index:50">&larr; Volver</button>
+  </div>
+  <div class="puntuales-reg-barra">
+    <div class="puntuales-reg-barra-izq">
+      <label for="puntuales-reg-fecha">Fecha del reporte:</label>
+      <input type="date" id="puntuales-reg-fecha" class="puntuales-reg-fecha">
+    </div>
+    <div class="puntuales-reg-barra-der">
+      <button type="button" class="proc-btn" id="puntuales-reg-limpiar" style="background-color:#546E7A; padding:10px 18px; font-size:13px">Limpiar</button>
+      <button type="button" class="proc-btn btn-registrar-puntuales" id="puntuales-reg-guardar" style="padding:10px 22px; font-size:13px">Guardar Reporte</button>
+    </div>
+  </div>
+  <div class="planilla-puntuales-wrap">
+    <table class="planilla-puntuales" id="tabla-registrar-puntuales">
+      <thead>
+        <tr>
+          <th colspan="2" rowspan="2" class="hdr-titulo">MUESTRAS PUNTUALES</th>
+          <th colspan="7" class="hdr-hora sep-verde">
+            <div class="hora-manual-wrap">
+              <span class="hora-manual-lbl">Hora:</span>
+              <input type="text" id="puntuales-reg-hora" class="hora-manual-input" placeholder="Ej: 10:00" maxlength="10" autocomplete="off" title="Escriba la hora del reporte manualmente">
+            </div>
+          </th>
+        </tr>
+        <tr>
+          <th colspan="4" class="hdr-liq sep-verde">MUESTRAS LIQUIDAS</th>
+          <th colspan="3" class="hdr-sol">MUESTRAS SOLIDAS</th>
+        </tr>
+        <tr>
+          <th class="hdr-sub" style="min-width:210px">Descripción</th>
+          <th class="hdr-sub" style="min-width:95px">Código</th>
+          <th class="hdr-au sep-verde">Au (mg/L)</th>
+          <th class="hdr-sub">NaCN</th>
+          <th class="hdr-sub">CaO</th>
+          <th class="hdr-sub">pH</th>
+          <th class="hdr-au">Au (g/t)</th>
+          <th class="hdr-sub">% G</th>
+          <th class="hdr-sub">G.E.</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-registrar-puntuales"></tbody>
+    </table>
+  </div>
 </main>
 
 <main class="menu" id="menu-puntuales-puntos" style="display:none">
@@ -2130,6 +2239,7 @@ function volverAlMenu(){
   $('#modulo-informe-diario')?.classList.remove('activo');
   $('#modulo-stock-patio')?.classList.remove('activo');
   $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-registrar').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu-puntuales-detalle').style.display = 'none';
   $('#menu').style.display=''; ESTADO.modulo=null; actualizarConteos();
@@ -2190,12 +2300,250 @@ function pintarTableroParametrosPuntuales(){
     b.addEventListener('click', ()=> abrirPuntualesGrupo(b.dataset.grupoPuntual)));
 }
 
-function abrirPuntualesParametros(){
+async function abrirPuntualesParametros(){
   $('#menu').style.display = 'none';
+  $('#menu-puntuales-registrar').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu-puntuales-detalle').style.display = 'none';
   $('#menu-puntuales-parametros').style.display = '';
   pintarTableroParametrosPuntuales();
+  cargarRegistrosPuntuales();
+}
+
+/* ---------- registro manual de reportes de MUESTRAS PUNTUALES ---------- */
+const CLAVE_PUNTUALES_REGISTROS = 'revemin_puntuales_registros';
+let PUNTUALES_REGISTROS = [];
+let PUNTUALES_REGISTROS_CARGADOS = false;
+
+async function cargarRegistrosPuntuales(forzar){
+  if(PUNTUALES_REGISTROS_CARGADOS && !forzar) return PUNTUALES_REGISTROS;
+  try{
+    const d = await leer(CLAVE_PUNTUALES_REGISTROS);
+    PUNTUALES_REGISTROS = Array.isArray(d) ? d : [];
+  }catch(e){
+    PUNTUALES_REGISTROS = [];
+  }
+  PUNTUALES_REGISTROS_CARGADOS = true;
+  return PUNTUALES_REGISTROS;
+}
+
+const FILAS_REGISTRO_PUNTUALES = [
+  { cod: 'M3',        desc: 'Molino 3',                   solidoGG: true  },
+  { cod: 'R-080',     desc: 'Solucion Molienda',          solidoGG: false },
+  { cod: 'R-069-068', desc: 'Solucion Flujo Hidrociclon', solidoGG: true  },
+  { cod: 'Pre-Lix',   desc: 'Pre-Lix 2',                  solidoGG: false },
+  { cod: 'CIL-1',     desc: 'Solucion CIL-1',             solidoGG: false },
+  { cod: 'CIL-2',     desc: 'Solucion CIL-2',             solidoGG: false },
+  { cod: 'CIL-3',     desc: 'Solucion CIL-3',             solidoGG: false },
+  { cod: 'CIL-4',     desc: 'Solucion CIL-4',             solidoGG: false },
+  { cod: 'CIP-1',     desc: 'Solucion CIP-1',             solidoGG: false },
+  { cod: 'CIP-2',     desc: 'Solucion CIP-2',             solidoGG: false },
+  { cod: 'CIP-3',     desc: 'Solucion CIP-3',             solidoGG: false },
+  { cod: 'CIP-4',     desc: 'Solucion CIP-4',             solidoGG: false },
+  { cod: 'CIP-5',     desc: 'Solucion CIP-5',             solidoGG: false },
+  { cod: 'CIP-6',     desc: 'Solucion CIP-6',             solidoGG: false },
+  { cod: 'CIP-7',     desc: 'Solucion CIP-7',             solidoGG: false },
+  { cod: 'CIP-8',     desc: 'Solucion CIP-8',             solidoGG: false },
+  { cod: 'CIP-9',     desc: 'Solucion CIP-9',             solidoGG: false },
+  { cod: 'CIP-10',    desc: 'Solucion CIP-10',            solidoGG: false },
+  { cod: 'R-075-074', desc: 'Solucion Cola CIP',          solidoGG: true  },
+  { cod: 'R-067',     desc: 'Solucion Espesador',         especial: 'recup-hdr' },
+  { cod: 'R-070',     desc: 'Descarga CIC',               especial: 'recup-val' },
+];
+
+function evaluarAlertaRegistroPuntual(cod, param, valStr){
+  const v = parseFloat(String(valStr ?? '').replace(',', '.'));
+  if(isNaN(v)) return '';
+  const lim = LIMITES_PUNTUALES[`${cod}|${param}`];
+  if(lim){
+    if(lim.tipo === 'semaforo') return v >= lim.alarma ? 'alerta-roja' : (v >= lim.tolerable ? 'alerta-amarilla' : '');
+    if(lim.tipo === 'max') return v > lim.limMax ? 'alerta-roja' : '';
+    if(lim.tipo === 'rango') return (v < lim.limMin || v > lim.limMax) ? 'alerta-amarilla' : '';
+  }
+  if(cod === 'Pre-Lix' && param === 'ph') return (v < 10.5 || v > 11.5) ? 'alerta-amarilla' : '';
+  return '';
+}
+
+function actualizarEstadoCeldaPuntual(inp){
+  const td = inp.parentElement;
+  if(!td) return;
+  td.classList.remove('alerta-amarilla', 'alerta-roja');
+  const cls = evaluarAlertaRegistroPuntual(inp.dataset.cod, inp.dataset.param, inp.value);
+  if(cls) td.classList.add(cls);
+}
+
+function actualizarRecuperacionCicRegistro(){
+  const espInp = document.querySelector('#tbody-registrar-puntuales input[data-cod="R-067"][data-param="au"]');
+  const desInp = document.querySelector('#tbody-registrar-puntuales input[data-cod="R-070"][data-param="au"]');
+  const celda = $('#puntuales-reg-recup-cic');
+  if(!celda) return null;
+  const esp = parseFloat((espInp?.value || '').replace(',', '.'));
+  const des = parseFloat((desInp?.value || '').replace(',', '.'));
+  if(!isNaN(esp) && !isNaN(des) && esp > 0){
+    const rec = ((esp - des) / esp) * 100;
+    celda.textContent = rec.toFixed(1).replace('.', ',') + '%';
+    return Number(rec.toFixed(2));
+  }
+  celda.textContent = '—';
+  return null;
+}
+
+function construirTablaRegistroPuntuales(){
+  const tbody = $('#tbody-registrar-puntuales');
+  if(!tbody) return;
+  tbody.innerHTML = FILAS_REGISTRO_PUNTUALES.map(f => {
+    let html = `<tr>
+      <td class="col-desc">${esc(f.desc)}</td>
+      <td class="col-cod">${esc(f.cod)}</td>
+      <td class="sep-verde"><input class="cell-input" data-cod="${esc(f.cod)}" data-param="au" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="cn" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ca" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ph" inputmode="decimal" placeholder="—"></td>`;
+    if(f.especial === 'recup-hdr'){
+      html += `<td colspan="3" class="recup-hdr">% RECUPERACION CIC (1-5)</td>`;
+    }else if(f.especial === 'recup-val'){
+      html += `<td colspan="3" class="recup-val" id="puntuales-reg-recup-cic">—</td>`;
+    }else if(f.solidoGG){
+      html += `
+        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
+        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="g" inputmode="decimal" placeholder="-"></td>
+        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ge" inputmode="decimal" placeholder="-"></td>`;
+    }else{
+      html += `
+        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
+        <td colspan="2" class="cell-disabled"></td>`;
+    }
+    return html + '</tr>';
+  }).join('');
+  tbody.querySelectorAll('.cell-input').forEach(inp => {
+    inp.addEventListener('input', ()=>{
+      actualizarEstadoCeldaPuntual(inp);
+      actualizarRecuperacionCicRegistro();
+    });
+  });
+}
+
+function limpiarTablaRegistroPuntuales(){
+  document.querySelectorAll('#tbody-registrar-puntuales .cell-input').forEach(inp => {
+    inp.value = '';
+    actualizarEstadoCeldaPuntual(inp);
+  });
+  actualizarRecuperacionCicRegistro();
+}
+
+async function abrirPuntualesRegistrar(){
+  await cargarRegistrosPuntuales();
+  construirTablaRegistroPuntuales();
+  const hoy = new Date();
+  const isoHoy = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+  const inpFecha = $('#puntuales-reg-fecha');
+  if(inpFecha && !inpFecha.value) inpFecha.value = isoHoy;
+  const inpHora = $('#puntuales-reg-hora');
+  if(inpHora) inpHora.value = '';
+  limpiarTablaRegistroPuntuales();
+  $('#menu').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-puntos').style.display = 'none';
+  $('#menu-puntuales-detalle').style.display = 'none';
+  $('#menu-puntuales-registrar').style.display = '';
+  if(inpHora) inpHora.focus();
+}
+
+async function guardarReportePuntuales(){
+  const fecha = ($('#puntuales-reg-fecha')?.value || '').trim();
+  const hora = ($('#puntuales-reg-hora')?.value || '').trim();
+  if(!fecha){
+    alert('Por favor seleccione la fecha del reporte.');
+    $('#puntuales-reg-fecha')?.focus();
+    return;
+  }
+  if(!hora){
+    alert('Por favor escriba la hora del reporte en la celda superior.');
+    $('#puntuales-reg-hora')?.focus();
+    return;
+  }
+  const lecturas = {};
+  let totalValores = 0;
+  let errorCampo = null;
+  document.querySelectorAll('#tbody-registrar-puntuales .cell-input').forEach(inp => {
+    const raw = inp.value.trim();
+    if(raw === '' || raw === '-') return;
+    const v = parseFloat(raw.replace(',', '.'));
+    if(isNaN(v)){
+      if(!errorCampo) errorCampo = {inp, raw};
+      return;
+    }
+    const cod = inp.dataset.cod;
+    const param = inp.dataset.param;
+    if(!lecturas[cod]) lecturas[cod] = {};
+    lecturas[cod][param] = v;
+    totalValores++;
+  });
+  if(errorCampo){
+    alert(`El valor "${errorCampo.raw}" no es un número válido. Corríjalo antes de guardar.`);
+    errorCampo.inp.focus();
+    return;
+  }
+  if(totalValores === 0){
+    alert('Ingrese al menos un valor en la tabla antes de guardar.');
+    return;
+  }
+
+  await cargarRegistrosPuntuales();
+  const horaNorm = hora.toUpperCase();
+  const idxExistente = PUNTUALES_REGISTROS.findIndex(r => r.fecha === fecha && String(r.hora || '').trim().toUpperCase() === horaNorm);
+  if(idxExistente >= 0){
+    const ok = confirm(`Ya existe un reporte guardado para el ${fechaLegible(fecha)} a las ${hora}.\n\n¿Desea reemplazarlo con estos nuevos datos?`);
+    if(!ok) return;
+  }
+
+  const nuevoReg = {
+    id: idxExistente >= 0 ? PUNTUALES_REGISTROS[idxExistente].id : ('pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    fecha,
+    hora,
+    recupCic: actualizarRecuperacionCicRegistro(),
+    lecturas,
+    actualizado: Date.now()
+  };
+  if(idxExistente >= 0){
+    PUNTUALES_REGISTROS[idxExistente] = nuevoReg;
+  }else{
+    PUNTUALES_REGISTROS.push(nuevoReg);
+  }
+  PUNTUALES_REGISTROS.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '').localeCompare(b.hora || ''));
+
+  await escribir(CLAVE_PUNTUALES_REGISTROS, PUNTUALES_REGISTROS);
+  avisar(`Reporte de Muestras Puntuales guardado (${fechaLegible(fecha)} · ${hora} · ${totalValores} lecturas).`);
+  $('#menu-puntuales-registrar').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = '';
+}
+
+function historicoCombinadoPunto(puntoCod, paramK){
+  const base = (DATOS_PUNTO[puntoCod] && DATOS_PUNTO[puntoCod][paramK]) || [];
+  const porFecha = new Map();
+  base.forEach(d => {
+    porFecha.set(d.f, {f: d.f, v: d.v.slice(), h: null});
+  });
+  const regsOrdenados = PUNTUALES_REGISTROS.slice().sort((a, b) =>
+    (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '').localeCompare(b.hora || ''));
+  regsOrdenados.forEach(rep => {
+    const val = rep.lecturas && rep.lecturas[puntoCod] ? rep.lecturas[puntoCod][paramK] : undefined;
+    if(typeof val !== 'number' || isNaN(val)) return;
+    let entrada = porFecha.get(rep.fecha);
+    if(!entrada){
+      entrada = {f: rep.fecha, v: [], h: []};
+      porFecha.set(rep.fecha, entrada);
+    }else if(entrada.h === null){
+      // El día ya tenía lecturas históricas sin etiqueta de hora manual:
+      // se rellenan con la grilla estándar para conservarlas y se agrega la hora manual nueva.
+      const esCada4h = paramK === 'as' || puntoCod === 'R-067' || puntoCod === 'R-070';
+      const grilla = (esCada4h && entrada.v.length <= 6) ? HORAS_SOLIDO : HORAS;
+      entrada.h = entrada.v.map((_, i) => grilla[i % grilla.length]);
+    }
+    entrada.v.push(val);
+    entrada.h.push(rep.hora || '');
+  });
+  return [...porFecha.values()].sort((a, b) => a.f.localeCompare(b.f));
 }
 
 // Lista de tanques de un grupo (CIL o CIP).
@@ -2219,15 +2567,17 @@ function abrirPuntualesGrupo(grupoId){
 let PUNTUALES_PUNTO_ACTUAL = null;
 let PUNTUALES_ORIGEN_DETALLE = null;
 
-function abrirPuntualesDetallePunto(puntoCod, origen){
+async function abrirPuntualesDetallePunto(puntoCod, origen){
   PUNTUALES_PUNTO_ACTUAL = puntoCod;
   PUNTUALES_ORIGEN_DETALLE = origen;
+  await cargarRegistrosPuntuales();
   $('#tablero-puntuales-detalle').innerHTML = '';
   $('#tablero-puntuales-detalle').style.display = '';
   $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-registrar').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu-puntuales-detalle').style.display = '';
-  if(DATOS_PUNTO[puntoCod]){
+  if(parametrosDisponiblesPunto(puntoCod).length){
     PUNTUALES_PARAM_COLACIP = 'au';
     PUNTUALES_DATOS_ABIERTO = '';
     pintarColaCipDetalle();
@@ -2342,16 +2692,14 @@ function dibujarRefsSvg(p, mL, W, mR, H, py){
 // Construye la lista de parámetros disponibles para un punto (solo los que tengan
 // dataset real cargado), en el orden fijo au/as/ph/cn/ca.
 function parametrosDisponiblesPunto(puntoCod){
-  const datos = DATOS_PUNTO[puntoCod];
-  if(!datos) return [];
   const punto = PUNTOS.find(x => x.cod === puntoCod);
   const nombre = punto ? punto.nom : puntoCod;
-  return ORDEN_PARAMS.filter(k => datos[k] && datos[k].length).map(k=>{
+  return ORDEN_PARAMS.filter(k => historicoCombinadoPunto(puntoCod, k).length > 0).map(k=>{
     const e = ETIQUETAS_PARAM[k];
     const lim = LIMITES_PUNTUALES[`${puntoCod}|${k}`];
     const conReferencias = !!lim;
     return {
-      k, texto: e.texto, historico: () => datos[k], unidad: e.unidad,
+      k, texto: e.texto, historico: () => historicoCombinadoPunto(puntoCod, k), unidad: e.unidad,
       decimalesResumen: e.decimalesResumen, decimalesDatos: e.decimalesDatos,
       titulo: `${e.tituloBase} — ${nombre}`, etiquetaEje: e.etiquetaEje, conReferencias,
       tipoRef: lim ? lim.tipo : undefined,
@@ -2613,13 +2961,15 @@ function renderColaCipVistaHora(p){
     </div>`;
   if(!dia) return selectorFecha + `<div class="vacio"><strong>No hay datos de ${esc(p.texto)} para el ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</strong></div>`;
   const esCada4h = p.k === 'as' || PUNTUALES_PUNTO_ACTUAL === 'R-067' || PUNTUALES_PUNTO_ACTUAL === 'R-070';
-  const labels = dia.v.length === 12
-    ? HORAS
-    : (dia.v.length === 6
-        ? HORAS_SOLIDO
-        : (esCada4h && dia.v.length <= 6
-            ? HORAS_SOLIDO.slice(0, dia.v.length)
-            : HORAS.slice(0, dia.v.length)));
+  const labels = (dia.h && dia.h.length === dia.v.length)
+    ? dia.h
+    : (dia.v.length === 12
+        ? HORAS
+        : (dia.v.length === 6
+            ? HORAS_SOLIDO
+            : (esCada4h && dia.v.length <= 6
+                ? HORAS_SOLIDO.slice(0, dia.v.length)
+                : HORAS.slice(0, dia.v.length))));
   const vals = dia.v;
   const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU), p);
   const e = estad(vals);
@@ -2693,7 +3043,7 @@ function renderColaCipVistaDatos(p){
     const prom = d.v.reduce((a, b) => a + b, 0) / d.v.length;
     const abierto = d.f === PUNTUALES_DATOS_ABIERTO;
     const chevron = abierto ? '▾' : '▸';
-    const etiquetas = d.v.map((_, i) => HORAS[i % 12]);
+    const etiquetas = (d.h && d.h.length === d.v.length) ? d.h : d.v.map((_, i) => HORAS[i % 12]);
     const chips = d.v.map((v, i) => {
       const color = colorValorRef(v, p);
       return `<div style="border:1px solid ${color}; border-radius:10px; padding:6px 10px; min-width:70px; text-align:center">
@@ -2789,6 +3139,13 @@ function volverDesdeModulo(){
 }
 
 $('#btn-puntuales').addEventListener('click', abrirPuntualesParametros);
+$('#btn-registrar-puntuales').addEventListener('click', abrirPuntualesRegistrar);
+$('#volver-puntuales-registrar').addEventListener('click', ()=>{
+  $('#menu-puntuales-registrar').style.display = 'none';
+  $('#menu-puntuales-parametros').style.display = '';
+});
+$('#puntuales-reg-limpiar').addEventListener('click', limpiarTablaRegistroPuntuales);
+$('#puntuales-reg-guardar').addEventListener('click', guardarReportePuntuales);
 $('#btn-volver-modulo').addEventListener('click', volverDesdeModulo);
 $('#volver-puntuales-parametros').addEventListener('click', volverAlMenu);
 $('#volver-puntuales-puntos').addEventListener('click', ()=>{
@@ -7303,6 +7660,7 @@ document.body.dataset.tema = 'azul';
 function cerrarPantallasSidebar(){
   $('#menu').style.display = 'none';
   $('#menu-puntuales-parametros').style.display = 'none';
+  $('#menu-puntuales-registrar').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
   $('#menu-puntuales-detalle').style.display = 'none';
   $('#modulo').classList.remove('activo');
