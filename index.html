@@ -2250,27 +2250,28 @@ function volverAlMenu(){
 /* ---------- submenú PUNTUALES: parámetro -> punto de muestreo -> módulo "proceso" filtrado ---------- */
 let PUNTUALES_PARAM_ACTUAL = null;
 
-// Color unificado para todos los botones de puntos de muestreo (color de Molienda).
+// Color unificado para las etiquetas principales (color de Molienda) y tono PATIO para tanques CIL/CIP.
 const COLOR_ETIQUETA_PUNTUAL = '#546E7A';
+const COLOR_TANQUE_CIL_CIP = 'linear-gradient(135deg,#8E54E9,#4776E6)';
 const PUNTOS_COLOR = {
   'M3':        COLOR_ETIQUETA_PUNTUAL,  // Molino 3
   'R-080':     COLOR_ETIQUETA_PUNTUAL,  // Molienda
   'R-069-068': COLOR_ETIQUETA_PUNTUAL,  // Flujo Hidrociclón (sobreflujo)
   'Pre-Lix':   COLOR_ETIQUETA_PUNTUAL,  // Pre-Lix 2
-  'CIL-1':     COLOR_ETIQUETA_PUNTUAL,  // CIL-1
-  'CIL-2':     COLOR_ETIQUETA_PUNTUAL,  // CIL-2
-  'CIL-3':     COLOR_ETIQUETA_PUNTUAL,  // CIL-3
-  'CIL-4':     COLOR_ETIQUETA_PUNTUAL,  // CIL-4
-  'CIP-1':     COLOR_ETIQUETA_PUNTUAL,  // CIP-1
-  'CIP-2':     COLOR_ETIQUETA_PUNTUAL,  // CIP-2
-  'CIP-3':     COLOR_ETIQUETA_PUNTUAL,  // CIP-3
-  'CIP-4':     COLOR_ETIQUETA_PUNTUAL,  // CIP-4
-  'CIP-5':     COLOR_ETIQUETA_PUNTUAL,  // CIP-5
-  'CIP-6':     COLOR_ETIQUETA_PUNTUAL,  // CIP-6
-  'CIP-7':     COLOR_ETIQUETA_PUNTUAL,  // CIP-7
-  'CIP-8':     COLOR_ETIQUETA_PUNTUAL,  // CIP-8
-  'CIP-9':     COLOR_ETIQUETA_PUNTUAL,  // CIP-9
-  'CIP-10':    COLOR_ETIQUETA_PUNTUAL,  // CIP-10
+  'CIL-1':     COLOR_TANQUE_CIL_CIP,    // CIL-1
+  'CIL-2':     COLOR_TANQUE_CIL_CIP,    // CIL-2
+  'CIL-3':     COLOR_TANQUE_CIL_CIP,    // CIL-3
+  'CIL-4':     COLOR_TANQUE_CIL_CIP,    // CIL-4
+  'CIP-1':     COLOR_TANQUE_CIL_CIP,    // CIP-1
+  'CIP-2':     COLOR_TANQUE_CIL_CIP,    // CIP-2
+  'CIP-3':     COLOR_TANQUE_CIL_CIP,    // CIP-3
+  'CIP-4':     COLOR_TANQUE_CIL_CIP,    // CIP-4
+  'CIP-5':     COLOR_TANQUE_CIL_CIP,    // CIP-5
+  'CIP-6':     COLOR_TANQUE_CIL_CIP,    // CIP-6
+  'CIP-7':     COLOR_TANQUE_CIL_CIP,    // CIP-7
+  'CIP-8':     COLOR_TANQUE_CIL_CIP,    // CIP-8
+  'CIP-9':     COLOR_TANQUE_CIL_CIP,    // CIP-9
+  'CIP-10':    COLOR_TANQUE_CIL_CIP,    // CIP-10
   'R-075-074': COLOR_ETIQUETA_PUNTUAL,  // Cola CIP
   'R-067':     COLOR_ETIQUETA_PUNTUAL,  // Espesador
   'R-070':     COLOR_ETIQUETA_PUNTUAL,  // Descarga CIC
