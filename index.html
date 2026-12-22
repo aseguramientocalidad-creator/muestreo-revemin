@@ -2612,11 +2612,14 @@ function renderColaCipVistaHora(p){
       ${dia ? botonDescargarPngHtml() : ''}
     </div>`;
   if(!dia) return selectorFecha + `<div class="vacio"><strong>No hay datos de ${esc(p.texto)} para el ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</strong></div>`;
+  const esCada4h = p.k === 'as' || PUNTUALES_PUNTO_ACTUAL === 'R-067' || PUNTUALES_PUNTO_ACTUAL === 'R-070';
   const labels = dia.v.length === 12
     ? HORAS
-    : ((p.k === 'as' || ESTADO.punto === 'R-067' || ESTADO.punto === 'R-070') && dia.v.length === 6
+    : (dia.v.length === 6
         ? HORAS_SOLIDO
-        : dia.v.map((_, i) => `Lectura ${i + 1}`));
+        : (esCada4h && dia.v.length <= 6
+            ? HORAS_SOLIDO.slice(0, dia.v.length)
+            : HORAS.slice(0, dia.v.length)));
   const vals = dia.v;
   const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU), p);
   const e = estad(vals);
@@ -5956,7 +5959,9 @@ function pintarColaCipHistorico(contSel, onRepintar){
   // día tiene las 12 lecturas completas; si el día está incompleto se listan igual, sin
   // inventar a qué hora exacta corresponde cada una).
   let htmlHoras = dias.map(d=>{
-    const etiquetas = d.v.length === 12 ? HORAS : d.v.map((_, i) => `Lectura ${i + 1}`);
+    const etiquetas = d.v.length === 12
+      ? HORAS
+      : (d.v.length === 6 ? HORAS_SOLIDO : HORAS.slice(0, d.v.length));
     const th = etiquetas.map(h => `<th>${esc(h)}</th>`).join('');
     const td = d.v.map(v => `<td>${v.toFixed(3)}</td>`).join('');
     return `<table class="patio" style="margin-bottom:14px">
