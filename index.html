@@ -164,7 +164,15 @@
   .caja-patio{background:linear-gradient(135deg,#8E54E9,#4776E6)}
   .caja-alimentacion{background:linear-gradient(135deg,#F7971E,#FFB400)}
   .caja-puntuales{background:linear-gradient(135deg,#1D9A6C,#0F6E56)}
-  .caja-parametro,.caja-punto{color:#fff; font-size:clamp(18px,2.2vw,24px); line-height:1.2}
+  #tablero-puntuales-parametros,#tablero-puntuales-puntos{
+    grid-template-columns:repeat(auto-fit,minmax(144px,192px));
+    column-gap:clamp(14px,4vw,32px); row-gap:clamp(16px,4vw,32px);
+    max-width:680px; margin:0 auto;
+  }
+  .caja-parametro,.caja-punto{
+    color:#fff; min-height:clamp(136px,14.4vw,160px); padding:19px 13px; border-radius:18px;
+    font-size:clamp(14px,1.75vw,19px); line-height:1.2;
+  }
   .caja-consolidado{
     grid-column:2; background:var(--t-cons-bg);
     border:var(--t-cons-borde); border-top:var(--t-cons-borde); border-left:var(--t-cons-borde);
