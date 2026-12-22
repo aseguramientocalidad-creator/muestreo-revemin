@@ -852,7 +852,7 @@
           <th colspan="7" class="hdr-hora sep-verde">
             <div class="hora-manual-wrap">
               <span class="hora-manual-lbl">Hora:</span>
-              <input type="text" id="puntuales-reg-hora" class="hora-manual-input" maxlength="10" autocomplete="off" title="Escriba la hora del reporte manualmente">
+              <input type="text" id="puntuales-reg-hora" class="hora-manual-input" maxlength="5" inputmode="numeric" autocomplete="off" title="Escriba la hora del reporte manualmente">
             </div>
           </th>
         </tr>
@@ -2475,6 +2475,18 @@ function construirTablaRegistroPuntuales(){
   const horaInp = $('#puntuales-reg-hora');
   if(horaInp && !horaInp.dataset.navListo){
     horaInp.dataset.navListo = '1';
+    horaInp.addEventListener('input', ()=>{
+      const dig = horaInp.value.replace(/\D/g, '').slice(0, 4);
+      horaInp.value = dig.length > 2 ? (dig.slice(0, 2) + ':' + dig.slice(2)) : dig;
+    });
+    horaInp.addEventListener('blur', ()=>{
+      const dig = horaInp.value.replace(/\D/g, '').slice(0, 4);
+      if(!dig) return;
+      if(dig.length === 1) horaInp.value = '0' + dig + ':00';
+      else if(dig.length === 2) horaInp.value = dig + ':00';
+      else if(dig.length === 3) horaInp.value = dig.slice(0, 2) + ':' + dig.slice(2) + '0';
+      else horaInp.value = dig.slice(0, 2) + ':' + dig.slice(2);
+    });
     horaInp.addEventListener('keydown', e => {
       if(e.key === 'ArrowDown' || e.key === 'Enter'){
         e.preventDefault();
