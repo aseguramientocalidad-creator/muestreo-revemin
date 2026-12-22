@@ -2391,36 +2391,98 @@ function actualizarRecuperacionCicRegistro(){
 function construirTablaRegistroPuntuales(){
   const tbody = $('#tbody-registrar-puntuales');
   if(!tbody) return;
-  tbody.innerHTML = FILAS_REGISTRO_PUNTUALES.map(f => {
+  tbody.innerHTML = FILAS_REGISTRO_PUNTUALES.map((f, r) => {
     let html = `<tr>
       <td class="col-desc">${esc(f.desc)}</td>
       <td class="col-cod">${esc(f.cod)}</td>
-      <td class="sep-verde"><input class="cell-input" data-cod="${esc(f.cod)}" data-param="au" inputmode="decimal" placeholder="—"></td>
-      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="cn" inputmode="decimal" placeholder="—"></td>
-      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ca" inputmode="decimal" placeholder="—"></td>
-      <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ph" inputmode="decimal" placeholder="—"></td>`;
+      <td class="sep-verde"><input class="cell-input" data-row="${r}" data-col="0" data-cod="${esc(f.cod)}" data-param="au" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-row="${r}" data-col="1" data-cod="${esc(f.cod)}" data-param="cn" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-row="${r}" data-col="2" data-cod="${esc(f.cod)}" data-param="ca" inputmode="decimal" placeholder="—"></td>
+      <td><input class="cell-input" data-row="${r}" data-col="3" data-cod="${esc(f.cod)}" data-param="ph" inputmode="decimal" placeholder="—"></td>`;
     if(f.especial === 'recup-hdr'){
       html += `<td colspan="3" class="recup-hdr">% RECUPERACION CIC (1-5)</td>`;
     }else if(f.especial === 'recup-val'){
       html += `<td colspan="3" class="recup-val" id="puntuales-reg-recup-cic">—</td>`;
     }else if(f.solidoGG){
       html += `
-        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
-        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="g" inputmode="decimal" placeholder="-"></td>
-        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="ge" inputmode="decimal" placeholder="-"></td>`;
+        <td><input class="cell-input" data-row="${r}" data-col="4" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
+        <td><input class="cell-input" data-row="${r}" data-col="5" data-cod="${esc(f.cod)}" data-param="g" inputmode="decimal" placeholder="-"></td>
+        <td><input class="cell-input" data-row="${r}" data-col="6" data-cod="${esc(f.cod)}" data-param="ge" inputmode="decimal" placeholder="-"></td>`;
     }else{
       html += `
-        <td><input class="cell-input" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
+        <td><input class="cell-input" data-row="${r}" data-col="4" data-cod="${esc(f.cod)}" data-param="as" inputmode="decimal" placeholder="—"></td>
         <td colspan="2" class="cell-disabled"></td>`;
     }
     return html + '</tr>';
   }).join('');
+
+  const buscarCelda = (row, col) => tbody.querySelector(`.cell-input[data-row="${row}"][data-col="${col}"]`);
+  const moverA = (dest) => {
+    if(!dest) return;
+    dest.focus();
+    if(dest.select) dest.select();
+  };
+
   tbody.querySelectorAll('.cell-input').forEach(inp => {
     inp.addEventListener('input', ()=>{
       actualizarEstadoCeldaPuntual(inp);
       actualizarRecuperacionCicRegistro();
     });
+    inp.addEventListener('keydown', e => {
+      const k = e.key;
+      if(k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Enter') return;
+      const r = parseInt(inp.dataset.row, 10);
+      const c = parseInt(inp.dataset.col, 10);
+      const len = inp.value.length;
+      const todoSel = inp.selectionStart === 0 && inp.selectionEnd === len;
+
+      if(k === 'ArrowLeft'){
+        if(!todoSel && inp.selectionStart > 0) return;
+        for(let nc = c - 1; nc >= 0; nc--){
+          const d = buscarCelda(r, nc);
+          if(d){ e.preventDefault(); moverA(d); return; }
+        }
+        return;
+      }
+      if(k === 'ArrowRight'){
+        if(!todoSel && inp.selectionEnd < len) return;
+        for(let nc = c + 1; nc <= 6; nc++){
+          const d = buscarCelda(r, nc);
+          if(d){ e.preventDefault(); moverA(d); return; }
+        }
+        return;
+      }
+      if(k === 'ArrowUp'){
+        e.preventDefault();
+        for(let nr = r - 1; nr >= 0; nr--){
+          const d = buscarCelda(nr, c);
+          if(d){ moverA(d); return; }
+        }
+        const horaInp = $('#puntuales-reg-hora');
+        if(horaInp) moverA(horaInp);
+        return;
+      }
+      if(k === 'ArrowDown' || k === 'Enter'){
+        e.preventDefault();
+        for(let nr = r + 1; nr < FILAS_REGISTRO_PUNTUALES.length; nr++){
+          const d = buscarCelda(nr, c);
+          if(d){ moverA(d); return; }
+        }
+      }
+    });
   });
+
+  const horaInp = $('#puntuales-reg-hora');
+  if(horaInp && !horaInp.dataset.navListo){
+    horaInp.dataset.navListo = '1';
+    horaInp.addEventListener('keydown', e => {
+      if(e.key === 'ArrowDown' || e.key === 'Enter'){
+        e.preventDefault();
+        const primera = $('#tbody-registrar-puntuales .cell-input[data-row="0"][data-col="0"]');
+        if(primera){ primera.focus(); if(primera.select) primera.select(); }
+      }
+    });
+  }
 }
 
 function limpiarTablaRegistroPuntuales(){
