@@ -565,11 +565,11 @@
   .tabla-aliment-nueva th,.tabla-aliment-nueva td{border:none; border-bottom:1px solid var(--gris-suave); padding:0}
   .tabla-aliment-nueva th{background:#fff; color:var(--t-acento); font-size:12px; font-weight:bold; text-align:left;
     padding:5px 6px 8px; white-space:normal; position:static; border-bottom:2px solid var(--t-acento)}
-  .tabla-aliment-nueva th.col-proc{width:10%}
-  .tabla-aliment-nueva th.col-pila{width:27%}
-  .tabla-aliment-nueva th.col-hora{width:11%}
-  .tabla-aliment-nueva th.col-peso{width:10.5%}
-  .tabla-aliment-nueva th.col-obs{width:13%}
+  .tabla-aliment-nueva th.col-proc{width:12%}
+  .tabla-aliment-nueva th.col-pila{width:26%}
+  .tabla-aliment-nueva th.col-hora{width:9%}
+  .tabla-aliment-nueva th.col-peso{width:10%}
+  .tabla-aliment-nueva th.col-obs{width:17%}
   .tabla-aliment-nueva th.col-acc{width:7%}
   .tabla-aliment-nueva td.celda-acc{text-align:center; padding:4px}
   .tabla-aliment-nueva td input,.tabla-aliment-nueva td select{width:100%; height:100%; border:none; padding:7px 6px; font-size:13px; background:transparent}
@@ -4752,7 +4752,7 @@ function formularioAlimentacionNuevo(base){
   $('#form-titulo').textContent = 'Registrar pila — ' + nombreLinea(ESTADO.linea);
   $('#btn-guardar').textContent = 'Guardar registro';
   // más ancho que antes: la tabla ahora trae también Procedencia y Pila como columnas propias
-  $('#formulario').style.maxWidth = '1300px';
+  $('#formulario').style.maxWidth = '900px';
   $('#form-cuerpo').innerHTML =
     '<div class="rejilla" style="grid-template-columns:240px; margin-bottom:14px">' +
       `<div class="campo"><label>Fecha *</label><input type="date" name="fecha" value="${esc((base&&base.fecha)||'')}" required></div>` +
