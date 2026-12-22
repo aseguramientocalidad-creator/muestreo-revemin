@@ -1230,6 +1230,7 @@ const PUNTOS = [
   {cod:'R-070',      nom:'DESCARGA CIC'}
 ];
 const HORAS = ['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
+const HORAS_SOLIDO = ['02:00','06:00','10:00','14:00','18:00','22:00'];
 const PARAMS = [
   {k:'au',  n:'Au en solución',      u:'mg/L', fase:'liq', d:3, color:'#C8496A'},
   {k:'cn',  n:'NaCN',                u:'g/L',  fase:'liq', d:3, color:'#B8860B'},
@@ -2611,7 +2612,11 @@ function renderColaCipVistaHora(p){
       ${dia ? botonDescargarPngHtml() : ''}
     </div>`;
   if(!dia) return selectorFecha + `<div class="vacio"><strong>No hay datos de ${esc(p.texto)} para el ${esc(fechaLegible(PUNTUALES_FECHA_HORA_AU))}</strong></div>`;
-  const labels = dia.v.length === 12 ? HORAS : dia.v.map((_, i) => `Lectura ${i + 1}`);
+  const labels = dia.v.length === 12
+    ? HORAS
+    : ((p.k === 'as' || ESTADO.punto === 'R-067' || ESTADO.punto === 'R-070') && dia.v.length === 6
+        ? HORAS_SOLIDO
+        : dia.v.map((_, i) => `Lectura ${i + 1}`));
   const vals = dia.v;
   const grafico = svgCartaControlHora(labels, vals, fechaLegible(PUNTUALES_FECHA_HORA_AU), p);
   const e = estad(vals);
