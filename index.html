@@ -1149,7 +1149,7 @@ function procedenciaDePila(r){
     const sinCodigos = t.replace(/\s*P?\s*-?\s*\d+((?:\s*[,;]\s*|\s+)P?\s*-?\s*\d+)*\s*$/i, '').trim();
     return sinCodigos || t;
   }
-  return t.replace(/[\s#-]*\d+\s*$/, '').trim() || t;
+  return t.replace(/(?:\s+P)?[\s#-]*\d+\s*$/i, '').trim() || t;
 }
 // el código de patio de la tabla solo muestra el número, como "P-101" — la categoría (Skip, Rampa...)
 // ya va en la columna Procedencia y no debe repetirse aquí
