@@ -2969,9 +2969,10 @@ function irInicioPatio(){
 /* ---------- pintado ---------- */
 // filtros de columna de Alimentación (los del popover ▾); excFecha salta el filtro de DIAS, que en
 // la vista de Inicio (botón HORAS) no aplica porque ahí la fecha ya la fija el propio resumen
-function pasaFiltrosAliment(obj, excFecha){
+function pasaFiltrosAliment(obj, excFecha, excCol){
   for(const colId in ESTADO.filtrosAliment){
     if(excFecha && colId === 'fecha') continue;
+    if(excCol && colId === excCol) continue;
     const permitidos = ESTADO.filtrosAliment[colId];
     if(!permitidos) continue;
     const val = valorColumna(colAliment(colId), obj) || '';
@@ -3996,9 +3997,13 @@ function abrirPopoverFiltro(colId, btnEl){
   if(ESTADO.modulo === 'alimentacion' && !ESTADO.anioAliment){
     const conFecha = ESTADO.datos.filter(r => r.fecha);
     const ultimaFecha = conFecha.map(r => r.fecha).sort().pop() || '';
-    base = conFecha.filter(r => r.fecha === ultimaFecha);
+    base = conFecha.filter(r => r.fecha === ultimaFecha && pasaFiltrosAliment(r, true, colId));
   } else {
-    base = ESTADO.datos.filter(r => r.linea === ESTADO.linea);
+    base = ESTADO.datos.filter(r =>
+      r.linea === ESTADO.linea &&
+      (!ESTADO.mesAliment || (r.fecha || '').slice(0,7) === ESTADO.mesAliment) &&
+      pasaFiltrosAliment(r, colId === 'fecha', colId)
+    );
   }
   const crudos = [...new Set(base.map(r => valorColumna(col, r) || ''))].sort((a,b)=> String(a).localeCompare(String(b),'es'));
   const activos = ESTADO.filtrosAliment[colId];
