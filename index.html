@@ -758,63 +758,90 @@
     .rejilla-lineal{flex-wrap:wrap}
     .rejilla-lineal .campo{flex:1 1 45%}
   }
-  /* ---------- Perfil de Pulpas y Solución ---------- */
-  .zona-perfil-pulpas{flex:1; overflow:auto; padding:16px 20px 44px; display:flex; flex-direction:column; gap:14px; background:#f5f7fb}
-  .perfil-card{background:#fff; border:1px solid #d9e1ec; border-radius:10px; padding:14px 16px; box-shadow:0 1px 4px rgba(18,32,68,.06)}
-  .perfil-fila-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px}
-  .perfil-bloque-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#4b5c78; margin-bottom:6px}
-  .perfil-param-bar{display:flex; flex-wrap:wrap; gap:6px}
-  .perfil-param-btn{
-    border:1.5px solid #cbd5e1; background:#f8fafc; color:#1e293b; border-radius:8px;
-    padding:7px 13px; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s;
+  /* ---------- Perfil de Pulpas y Solución (Propuesta C · Minimalista Revemin) ---------- */
+  .perfil-toolbar{
+    background:#fff; border-bottom:2px solid #1e3a6e; padding:11px 20px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    position:relative; z-index:20;
   }
-  .perfil-param-btn:hover{border-color:#2E75B6; background:#eff6ff}
-  .perfil-param-btn.activo{background:#1e3a6e; border-color:#1e3a6e; color:#fff; box-shadow:0 2px 6px rgba(30,58,110,.25)}
-  .perfil-periodo-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
-  .perfil-periodo-bar select, .perfil-periodo-bar input[type="date"]{
-    border:1.5px solid #cbd5e1; border-radius:7px; padding:6px 10px; font-size:13px; background:#fff; color:#1e293b; font-weight:600;
+  .perfil-toolbar-izq, .perfil-toolbar-der{display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+  .perfil-sel-param{
+    padding:7px 13px; border-radius:8px; font-size:13px; font-weight:800;
+    background:#1e3a6e; color:#fff; border:none; cursor:pointer;
+  }
+  .perfil-sel-param option{background:#fff; color:#0f172a; font-weight:600}
+  .perfil-sel{
+    padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:700;
+    border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; cursor:pointer;
   }
   .perfil-nav-dia{
     border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:7px;
-    width:32px; height:32px; cursor:pointer; font-weight:700; font-size:14px; display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; cursor:pointer; font-weight:700; font-size:12px;
+    display:inline-flex; align-items:center; justify-content:center;
   }
   .perfil-nav-dia:hover{background:#eff6ff; border-color:#2E75B6}
-  .perfil-presets{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px}
+  .perfil-btn-puntos{
+    padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:700;
+    border:1.5px solid #2E75B6; background:#eff6ff; color:#1e3a6e; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .perfil-btn-puntos:hover{background:#dbeafe}
+  .perfil-btn-sec{
+    padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:700;
+    border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .perfil-btn-sec:hover{background:#f1f5f9; border-color:#94a3b8}
+  .perfil-btn-sec.activo{background:#1e3a6e; color:#fff; border-color:#1e3a6e}
+  .perfil-popover{
+    position:absolute; top:calc(100% + 6px); left:20px; z-index:40;
+    background:#fff; border:1.5px solid #94a3b8; border-radius:12px; padding:14px 16px;
+    box-shadow:0 14px 32px rgba(15,23,42,.18); max-width:720px; width:calc(100% - 40px);
+  }
+  .perfil-popover[hidden]{display:none}
+  .perfil-pop-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0}
+  .perfil-pop-presets{display:flex; flex-wrap:wrap; gap:5px}
   .perfil-preset-btn{
-    border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px;
-    padding:4px 11px; font-size:12px; font-weight:600; cursor:pointer;
+    border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:999px;
+    padding:3px 10px; font-size:11.5px; font-weight:700; cursor:pointer;
   }
   .perfil-preset-btn:hover{background:#eff6ff; border-color:#2E75B6; color:#1e3a6e}
-  .perfil-puntos-grid{display:flex; flex-wrap:wrap; gap:6px}
-  .perfil-punto-chip{
-    display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:8px;
-    border:1.5px solid #cbd5e1; background:#fff; color:#334155; font-size:12.5px; font-weight:600;
-    cursor:pointer; user-select:none; transition:all .14s;
+  .perfil-pop-grupos{display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px}
+  .perfil-grupo-titulo{
+    font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.04em;
+    margin-bottom:5px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;
   }
-  .perfil-punto-chip:hover:not(.deshabilitado){border-color:#2E75B6; background:#f0f7ff}
-  .perfil-punto-chip.activo{background:#e8f1fb; border-color:#2E75B6; color:#133a6b; box-shadow:inset 0 0 0 1px rgba(46,117,182,.2)}
-  .perfil-punto-chip.deshabilitado{opacity:.42; cursor:not-allowed; background:#f1f5f9}
-  .perfil-punto-chip .dot{width:8px; height:8px; border-radius:50%; background:#cbd5e1; flex:0 0 auto}
-  .perfil-punto-chip.activo .dot{background:#2E75B6}
-  .perfil-punto-chip .tag-freq{font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; background:#e2e8f0; color:#475569}
-  .perfil-punto-chip.activo .tag-freq{background:#cfe2f7; color:#133a6b}
-  .perfil-kpis{display:grid; grid-template-columns:repeat(4, minmax(140px, 1fr)); gap:10px}
-  .perfil-kpi{background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px}
-  .perfil-kpi .k-lbl{font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; letter-spacing:.04em}
-  .perfil-kpi .k-val{font-size:20px; font-weight:800; color:#0f172a; margin-top:2px}
-  .perfil-kpi .k-sub{font-size:11.5px; color:#475569; margin-top:2px}
-  .perfil-grafico-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
-  .perfil-grafico-titulo{font-size:15px; font-weight:800; color:#14284b}
-  .perfil-grafico-sub{font-size:12.5px; color:#52637d}
-  .perfil-svg-wrap{width:100%; overflow-x:auto; background:#fff}
-  .perfil-svg-wrap svg{display:block; width:100%; min-width:680px; height:auto}
+  .perfil-grupo-titulo span.accion{color:#2563eb; font-size:10.5px; text-transform:none}
+  .perfil-grupo-chips{display:flex; flex-wrap:wrap; gap:4px}
+  .perfil-chip{
+    padding:4px 8px; border-radius:6px; font-size:12px; font-weight:600;
+    border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; transition:all .12s;
+  }
+  .perfil-chip:hover:not(:disabled){border-color:#2E75B6; background:#f0f7ff}
+  .perfil-chip.activo{background:#1D5FA7; border-color:#1D5FA7; color:#fff}
+  .perfil-chip:disabled{opacity:.35; cursor:not-allowed; background:#f1f5f9}
+  .zona-perfil-pulpas{flex:1; overflow:auto; padding:18px 20px 40px; background:#f4f6fa; display:flex; flex-direction:column; gap:16px}
+  .perfil-stage{display:grid; grid-template-columns:1fr 250px; gap:16px; align-items:start}
+  .perfil-chart-card{background:#fff; border:1px solid #dce3ee; border-radius:12px; padding:14px 16px; box-shadow:0 1px 4px rgba(15,23,42,.05)}
+  .perfil-svg-wrap{width:100%; overflow-x:auto}
+  .perfil-svg-wrap svg{display:block; width:100%; min-width:640px; height:auto}
+  .perfil-resumen-card{background:#fff; border:1.5px solid #1e3a6e; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .perfil-resumen-head{background:#1e3a6e; color:#fff; padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:.05em}
+  .perfil-resumen-body{padding:12px 14px; display:flex; flex-direction:column; gap:11px}
+  .perfil-res-item{border-bottom:1px solid #f1f5f9; padding-bottom:9px}
+  .perfil-res-item:last-child{border-bottom:none; padding-bottom:0}
+  .perfil-res-lbl{font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.04em}
+  .perfil-res-val{font-size:19px; font-weight:800; color:#0f172a; margin-top:2px; font-variant-numeric:tabular-nums}
+  .perfil-res-sub{font-size:11.5px; color:#475569; margin-top:2px}
+  .perfil-tabla-card{background:#fff; border:1px solid #dce3ee; border-radius:12px; padding:14px 16px}
+  .perfil-tabla-card[hidden]{display:none}
   .perfil-tabla{width:100%; border-collapse:collapse; font-size:13px}
   .perfil-tabla th{background:#1e3a6e; color:#fff; padding:8px 10px; text-align:left; font-weight:700}
   .perfil-tabla td{padding:7px 10px; border-bottom:1px solid #e2e8f0}
   .perfil-tabla tr:nth-child(even) td{background:#f8fafc}
   .perfil-tabla .num{text-align:right; font-variant-numeric:tabular-nums}
-  .perfil-vacio{padding:40px 20px; text-align:center; color:#64748b; font-size:14px}
-  @media (max-width:900px){ .perfil-kpis{grid-template-columns:repeat(2,1fr)} }
+  .perfil-vacio{padding:48px 20px; text-align:center; color:#64748b; font-size:14px}
+  @media (max-width:960px){ .perfil-stage{grid-template-columns:1fr} }
   @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 
@@ -1060,79 +1087,82 @@
     </div>
   </div>
 
-  <div class="zona-perfil-pulpas">
-    <div class="perfil-card">
-      <div class="perfil-fila-top">
-        <div>
-          <div class="perfil-bloque-label">1. Parámetro</div>
-          <div class="perfil-param-bar" id="perfil-param-bar"></div>
-        </div>
-        <div>
-          <div class="perfil-bloque-label">2. Período y agregación</div>
-          <div class="perfil-periodo-bar" id="perfil-periodo-bar">
-            <select id="perfil-modo-periodo" aria-label="Modo de período">
-              <option value="dia">Por día</option>
-              <option value="mes">Promedio mensual</option>
-              <option value="rango">Rango de fechas</option>
-            </select>
-            <span id="perfil-ctrl-dia" style="display:inline-flex; align-items:center; gap:5px">
-              <button type="button" class="perfil-nav-dia" id="perfil-dia-prev" title="Día anterior">&#9664;</button>
-              <select id="perfil-select-dia" aria-label="Fecha"></select>
-              <button type="button" class="perfil-nav-dia" id="perfil-dia-next" title="Día siguiente">&#9654;</button>
-            </span>
-            <span id="perfil-ctrl-mes" style="display:none">
-              <select id="perfil-select-mes" aria-label="Mes"></select>
-            </span>
-            <span id="perfil-ctrl-rango" style="display:none; align-items:center; gap:6px">
-              <input type="date" id="perfil-fecha-desde" aria-label="Fecha desde">
-              <span style="font-size:12px; color:#64748b">a</span>
-              <input type="date" id="perfil-fecha-hasta" aria-label="Fecha hasta">
-            </span>
-            <select id="perfil-agregacion" aria-label="Estadístico">
-              <option value="prom">Promedio</option>
-              <option value="ult">Última lectura</option>
-              <option value="max">Máximo</option>
-              <option value="min">Mínimo</option>
-            </select>
-          </div>
-        </div>
-      </div>
+  <!-- Una sola barra superior limpia -->
+  <div class="perfil-toolbar" id="perfil-toolbar">
+    <div class="perfil-toolbar-izq">
+      <select class="perfil-sel-param" id="perfil-select-param" aria-label="Parámetro"></select>
+      <select class="perfil-sel" id="perfil-modo-periodo" aria-label="Modo de período">
+        <option value="dia">Día</option>
+        <option value="mes">Mes</option>
+        <option value="rango">Rango</option>
+      </select>
+      <span id="perfil-ctrl-dia" style="display:inline-flex; align-items:center; gap:4px">
+        <button type="button" class="perfil-nav-dia" id="perfil-dia-prev" title="Día anterior">&#9664;</button>
+        <select class="perfil-sel" id="perfil-select-dia" aria-label="Fecha"></select>
+        <button type="button" class="perfil-nav-dia" id="perfil-dia-next" title="Día siguiente">&#9654;</button>
+      </span>
+      <span id="perfil-ctrl-mes" style="display:none">
+        <select class="perfil-sel" id="perfil-select-mes" aria-label="Mes"></select>
+      </span>
+      <span id="perfil-ctrl-rango" style="display:none; align-items:center; gap:5px">
+        <input class="perfil-sel" type="date" id="perfil-fecha-desde" aria-label="Fecha desde">
+        <span style="font-size:12px; color:#64748b">a</span>
+        <input class="perfil-sel" type="date" id="perfil-fecha-hasta" aria-label="Fecha hasta">
+      </span>
+      <select class="perfil-sel" id="perfil-agregacion" aria-label="Estadístico">
+        <option value="prom">Promedio</option>
+        <option value="ult">Última lectura</option>
+        <option value="max">Máximo</option>
+        <option value="min">Mínimo</option>
+      </select>
+      <button type="button" class="perfil-btn-puntos" id="perfil-btn-puntos">
+        <span id="perfil-btn-puntos-txt">Puntos seleccionados (16)</span>
+        <span id="perfil-btn-puntos-ico">&#9662;</span>
+      </button>
+    </div>
 
-      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0">
-        <div class="perfil-bloque-label">3. Puntos de muestreo (en orden de flujo del proceso)</div>
-        <div class="perfil-presets">
+    <div class="perfil-toolbar-der">
+      <button type="button" class="perfil-btn-sec" id="btn-perfil-ver-tabla">Ver Tabla</button>
+      <button type="button" class="perfil-btn-sec" id="btn-descargar-perfil-png">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        Descargar Gráfico
+      </button>
+    </div>
+
+    <!-- Popover desplegable de puntos por etapa -->
+    <div class="perfil-popover" id="perfil-popover" hidden>
+      <div class="perfil-pop-head">
+        <div class="perfil-pop-presets">
           <button type="button" class="perfil-preset-btn" data-perfil-preset="circuito">Circuito Completo (Hidro → Cola CIP)</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="puntuales">Solo Puntuales 2h</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="pulpas">Solo Pulpas 12h</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="todos">Todos los puntos</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="puntuales">Puntuales 2h</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="pulpas">Pulpas 12h</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="todos">Todos</button>
           <button type="button" class="perfil-preset-btn" data-perfil-preset="limpiar">Limpiar</button>
         </div>
-        <div class="perfil-puntos-grid" id="perfil-puntos-grid"></div>
+        <button type="button" class="perfil-btn-sec activo" id="perfil-pop-cerrar" style="padding:4px 12px; font-size:12px">Listo</button>
       </div>
+      <div class="perfil-pop-grupos" id="perfil-pop-grupos"></div>
+    </div>
+  </div>
+
+  <!-- Área principal: Gráfico grande + Tarjeta Resumen fija a la derecha -->
+  <div class="zona-perfil-pulpas">
+    <div class="perfil-stage">
+      <div class="perfil-chart-card">
+        <div class="perfil-svg-wrap" id="perfil-svg-wrap"></div>
+      </div>
+      <aside class="perfil-resumen-card" id="perfil-resumen-card">
+        <div class="perfil-resumen-head">RESUMEN DEL PERFIL</div>
+        <div class="perfil-resumen-body" id="perfil-resumen-body"></div>
+      </aside>
     </div>
 
-    <div class="perfil-kpis" id="perfil-kpis"></div>
-
-    <div class="perfil-card">
-      <div class="perfil-grafico-head">
-        <div>
-          <div class="perfil-grafico-titulo" id="perfil-grafico-titulo"></div>
-          <div class="perfil-grafico-sub" id="perfil-grafico-sub"></div>
-        </div>
-        <button type="button" class="proc-btn btn-excel-blanco" id="btn-descargar-perfil-png" style="display:inline-flex; align-items:center; gap:8px">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2A38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5" fill="#1E2A38" stroke="none"/>
-            <polyline points="21 15 16 10 5 21"/>
-          </svg>
-          Descargar Gráfico
-        </button>
-      </div>
-      <div class="perfil-svg-wrap" id="perfil-svg-wrap"></div>
-    </div>
-
-    <div class="perfil-card" id="perfil-tabla-card">
-      <div class="perfil-bloque-label" style="margin-bottom:8px">Detalle numérico del perfil</div>
+    <div class="perfil-tabla-card" id="perfil-tabla-card" hidden>
+      <div style="font-size:12px; font-weight:800; color:#1e3a6e; text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px">Detalle numérico del perfil</div>
       <div style="overflow-x:auto" id="perfil-tabla-wrap"></div>
     </div>
   </div>
@@ -8031,29 +8061,30 @@ $('#btn-stock-patio-exportar').addEventListener('click', (ev)=>{
 });
 document.addEventListener('click', cerrarMenuExportarStock);
 
-/* ---------- Perfil de Pulpas y Solución ---------- */
+/* ---------- Perfil de Pulpas y Solución (Propuesta C · Minimalista Revemin) ---------- */
 const PERFIL_PUNTOS_CATALOGO = [
-  {cod:'R-080',     nom:'Sol. Molienda',   corto:'Molienda',   freq:'2h'},
-  {cod:'M3',        nom:'Molino 3',        corto:'M3',         freq:'12h'},
-  {cod:'R-069-068', nom:'Sobreflujo Hidro',corto:'Hidro',      freq:'2h'},
-  {cod:'Pre-Lix',   nom:'Pre-Lix 2',       corto:'Pre-Lix',    freq:'2h'},
-  {cod:'CIL-1',     nom:'CIL-1',           corto:'CIL-1',      freq:'2h'},
-  {cod:'CIL-2',     nom:'CIL-2',           corto:'CIL-2',      freq:'12h'},
-  {cod:'CIL-3',     nom:'CIL-3',           corto:'CIL-3',      freq:'12h'},
-  {cod:'CIL-4',     nom:'CIL-4',           corto:'CIL-4',      freq:'2h'},
-  {cod:'CIP-1',     nom:'CIP-1',           corto:'CIP-1',      freq:'2h'},
-  {cod:'CIP-2',     nom:'CIP-2',           corto:'CIP-2',      freq:'12h'},
-  {cod:'CIP-3',     nom:'CIP-3',           corto:'CIP-3',      freq:'12h'},
-  {cod:'CIP-4',     nom:'CIP-4',           corto:'CIP-4',      freq:'12h'},
-  {cod:'CIP-5',     nom:'CIP-5',           corto:'CIP-5',      freq:'12h'},
-  {cod:'CIP-7',     nom:'CIP-7',           corto:'CIP-7',      freq:'12h'},
-  {cod:'CIP-8',     nom:'CIP-8',           corto:'CIP-8',      freq:'12h'},
-  {cod:'CIP-9',     nom:'CIP-9',           corto:'CIP-9',      freq:'12h'},
-  {cod:'CIP-10',    nom:'CIP-10',          corto:'CIP-10',     freq:'12h'},
-  {cod:'R-075-074', nom:'Cola CIP',        corto:'Cola CIP',   freq:'2h'},
-  {cod:'R-067',     nom:'Sol. Espesador',  corto:'Espesador',  freq:'2h'},
-  {cod:'R-070',     nom:'Descarga CIC',    corto:'Desc. CIC',  freq:'2h'},
+  {cod:'R-080',     nom:'Sol. Molienda',   corto:'Molienda',   grupo:'Molienda',    freq:'2h'},
+  {cod:'M3',        nom:'Molino 3',        corto:'M3',         grupo:'Molienda',    freq:'12h'},
+  {cod:'R-069-068', nom:'Sobreflujo Hidro',corto:'Hidro',      grupo:'Lixiviación', freq:'2h'},
+  {cod:'Pre-Lix',   nom:'Pre-Lix 2',       corto:'Pre-Lix',    grupo:'Lixiviación', freq:'2h'},
+  {cod:'CIL-1',     nom:'CIL-1',           corto:'CIL-1',      grupo:'CIL',         freq:'2h'},
+  {cod:'CIL-2',     nom:'CIL-2',           corto:'CIL-2',      grupo:'CIL',         freq:'12h'},
+  {cod:'CIL-3',     nom:'CIL-3',           corto:'CIL-3',      grupo:'CIL',         freq:'12h'},
+  {cod:'CIL-4',     nom:'CIL-4',           corto:'CIL-4',      grupo:'CIL',         freq:'2h'},
+  {cod:'CIP-1',     nom:'CIP-1',           corto:'CIP-1',      grupo:'CIP',         freq:'2h'},
+  {cod:'CIP-2',     nom:'CIP-2',           corto:'CIP-2',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-3',     nom:'CIP-3',           corto:'CIP-3',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-4',     nom:'CIP-4',           corto:'CIP-4',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-5',     nom:'CIP-5',           corto:'CIP-5',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-7',     nom:'CIP-7',           corto:'CIP-7',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-8',     nom:'CIP-8',           corto:'CIP-8',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-9',     nom:'CIP-9',           corto:'CIP-9',      grupo:'CIP',         freq:'12h'},
+  {cod:'CIP-10',    nom:'CIP-10',          corto:'CIP-10',     grupo:'CIP',         freq:'12h'},
+  {cod:'R-075-074', nom:'Cola CIP',        corto:'Cola CIP',   grupo:'Cola / CIC',  freq:'2h'},
+  {cod:'R-067',     nom:'Sol. Espesador',  corto:'Espesador',  grupo:'Cola / CIC',  freq:'2h'},
+  {cod:'R-070',     nom:'Descarga CIC',    corto:'Desc. CIC',  grupo:'Cola / CIC',  freq:'2h'},
 ];
+const PERFIL_GRUPOS = ['Molienda', 'Lixiviación', 'CIL', 'CIP', 'Cola / CIC'];
 
 const PERFIL_PRESETS = {
   circuito:  ['R-069-068','Pre-Lix','CIL-1','CIL-2','CIL-3','CIL-4','CIP-1','CIP-2','CIP-3','CIP-4','CIP-5','CIP-7','CIP-8','CIP-9','CIP-10','R-075-074'],
@@ -8066,15 +8097,18 @@ const PERFIL_PRESETS = {
 const PERFIL_ESTADO = {
   iniciado: false,
   param: 'au',
-  modo: 'dia',      // 'dia' | 'mes' | 'rango'
-  agregacion: 'prom', // 'prom' | 'ult' | 'max' | 'min'
+  modo: 'dia',
+  agregacion: 'prom',
   dia: '',
   mes: '',
   desde: '',
   hasta: '',
+  verTabla: false,
+  popoverAbierto: false,
   puntos: new Set(PERFIL_PRESETS.circuito),
   fechasDisponibles: [],
   mesesDisponibles: [],
+  ultimoResumen: [],
 };
 
 function perfilColorParam(k){
@@ -8093,7 +8127,6 @@ function perfilRecopilarFechas(param){
 }
 
 function perfilMejorFechaInicial(fechas, param){
-  // Prefiere la fecha más reciente que tenga también pulpas 12h (p. ej. CIP-2..10) para mostrar el perfil completo
   const m3 = new Set((historicoCombinadoPunto('M3', param) || []).filter(e => e.v && e.v.length).map(e => e.f));
   for(let i = fechas.length - 1; i >= 0; i--){
     if(m3.has(fechas[i])) return fechas[i];
@@ -8101,7 +8134,15 @@ function perfilMejorFechaInicial(fechas, param){
   return fechas[fechas.length - 1] || '';
 }
 
-function perfilSincronizarSelectoresFecha(){
+function perfilSincronizarSelectores(){
+  const selParam = $('#perfil-select-param');
+  selParam.innerHTML = ORDEN_PARAMS.map(k => {
+    const e = ETIQUETAS_PARAM[k];
+    const lbl = e.unidad ? `${e.tituloBase} (${e.unidad})` : e.tituloBase;
+    return `<option value="${k}">${esc(lbl)}</option>`;
+  }).join('');
+  selParam.value = PERFIL_ESTADO.param;
+
   const fechas = perfilRecopilarFechas(PERFIL_ESTADO.param);
   PERFIL_ESTADO.fechasDisponibles = fechas;
   const meses = [...new Set(fechas.map(f => f.slice(0, 7)))].sort();
@@ -8145,49 +8186,60 @@ function perfilSincronizarSelectoresFecha(){
   $('#perfil-ctrl-rango').style.display = PERFIL_ESTADO.modo === 'rango' ? 'inline-flex' : 'none';
 }
 
-function perfilPintarControles(){
-  // Botones de parámetro
-  const bar = $('#perfil-param-bar');
-  bar.innerHTML = ORDEN_PARAMS.map(k => {
-    const e = ETIQUETAS_PARAM[k];
-    const lbl = e.unidad ? `${e.tituloBase} (${e.unidad})` : e.tituloBase;
-    return `<button type="button" class="perfil-param-btn${PERFIL_ESTADO.param === k ? ' activo' : ''}" data-perfil-param="${k}">${esc(lbl)}</button>`;
+function perfilPintarPopover(){
+  const color = perfilColorParam(PERFIL_ESTADO.param);
+  const cont = $('#perfil-pop-grupos');
+  cont.innerHTML = PERFIL_GRUPOS.map(g => {
+    const pts = PERFIL_PUNTOS_CATALOGO.filter(p => p.grupo === g);
+    const disp = pts.filter(p => (historicoCombinadoPunto(p.cod, PERFIL_ESTADO.param) || []).length > 0);
+    const todos = disp.length > 0 && disp.every(p => PERFIL_ESTADO.puntos.has(p.cod));
+    return `<div>
+      <div class="perfil-grupo-titulo" data-perfil-grupo="${esc(g)}">
+        <span>${esc(g)}</span>
+        <span class="accion">${todos ? 'Quitar' : 'Todos'}</span>
+      </div>
+      <div class="perfil-grupo-chips">
+        ${pts.map(pt => {
+          const tiene = (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0;
+          const on = tiene && PERFIL_ESTADO.puntos.has(pt.cod);
+          return `<button type="button" class="perfil-chip${on ? ' activo' : ''}" style="${on ? `background:${color};border-color:${color};` : ''}" data-perfil-punto="${esc(pt.cod)}" ${tiene ? '' : 'disabled title="Sin datos para este parámetro"'}>${esc(pt.corto)}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
   }).join('');
-  bar.querySelectorAll('[data-perfil-param]').forEach(btn => {
-    btn.addEventListener('click', ()=>{
-      PERFIL_ESTADO.param = btn.dataset.perfilParam;
-      perfilSincronizarSelectoresFecha();
-      perfilPintarControles();
+
+  cont.querySelectorAll('[data-perfil-grupo]').forEach(el => {
+    el.addEventListener('click', ()=>{
+      const g = el.dataset.perfilGrupo;
+      const disp = PERFIL_PUNTOS_CATALOGO.filter(p => p.grupo === g && (historicoCombinadoPunto(p.cod, PERFIL_ESTADO.param) || []).length > 0);
+      const todos = disp.length > 0 && disp.every(p => PERFIL_ESTADO.puntos.has(p.cod));
+      disp.forEach(p => todos ? PERFIL_ESTADO.puntos.delete(p.cod) : PERFIL_ESTADO.puntos.add(p.cod));
+      perfilPintarPopover();
       perfilRenderizar();
     });
   });
 
-  // Chips de puntos de muestreo
-  const grid = $('#perfil-puntos-grid');
-  grid.innerHTML = PERFIL_PUNTOS_CATALOGO.map(pt => {
-    const tieneSerie = (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0;
-    const activo = tieneSerie && PERFIL_ESTADO.puntos.has(pt.cod);
-    return `<button type="button" class="perfil-punto-chip${activo ? ' activo' : ''}${tieneSerie ? '' : ' deshabilitado'}" data-perfil-punto="${esc(pt.cod)}" ${tieneSerie ? '' : 'disabled title="Este punto no registra este parámetro"'}>
-      <span class="dot"></span>
-      <span>${esc(pt.nom)}</span>
-      <span class="tag-freq">${pt.freq}</span>
-    </button>`;
-  }).join('');
-  grid.querySelectorAll('[data-perfil-punto]').forEach(btn => {
+  cont.querySelectorAll('[data-perfil-punto]').forEach(btn => {
     btn.addEventListener('click', ()=>{
       if(btn.disabled) return;
       const cod = btn.dataset.perfilPunto;
       if(PERFIL_ESTADO.puntos.has(cod)) PERFIL_ESTADO.puntos.delete(cod);
       else PERFIL_ESTADO.puntos.add(cod);
-      btn.classList.toggle('activo', PERFIL_ESTADO.puntos.has(cod));
+      perfilPintarPopover();
       perfilRenderizar();
     });
   });
 }
 
+function perfilSetPopover(abierto){
+  PERFIL_ESTADO.popoverAbierto = abierto;
+  $('#perfil-popover').hidden = !abierto;
+  $('#perfil-btn-puntos-ico').innerHTML = abierto ? '&#9652;' : '&#9662;';
+}
+
 function perfilCalcularPunto(pt){
   const hist = historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || [];
-  let lecturas = [];
+  const lecturas = [];
   for(const e of hist){
     if(!e || !e.f || !Array.isArray(e.v)) continue;
     let ok = false;
@@ -8201,8 +8253,7 @@ function perfilCalcularPunto(pt){
     }
   }
   if(!lecturas.length) return { ...pt, valor: null, prom: null, min: null, max: null, n: 0 };
-  const sum = lecturas.reduce((a,b) => a + b, 0);
-  const prom = sum / lecturas.length;
+  const prom = lecturas.reduce((a,b) => a + b, 0) / lecturas.length;
   const min = Math.min(...lecturas);
   const max = Math.max(...lecturas);
   const ult = lecturas[lecturas.length - 1];
@@ -8216,14 +8267,14 @@ function perfilTextoPeriodo(){
   const aggTxt = ({prom:'Promedio', ult:'Última lectura', max:'Máximo', min:'Mínimo'})[PERFIL_ESTADO.agregacion] || 'Promedio';
   if(PERFIL_ESTADO.modo === 'dia' && PERFIL_ESTADO.dia){
     const [y,m,d] = PERFIL_ESTADO.dia.split('-');
-    return `${aggTxt} del ${d}/${m}/${y}`;
+    return `${d}/${m}/${y} (${aggTxt})`;
   }
   if(PERFIL_ESTADO.modo === 'mes' && PERFIL_ESTADO.mes){
     const [y,m] = PERFIL_ESTADO.mes.split('-');
-    return `${aggTxt} mensual (${m}/${y})`;
+    return `${m}/${y} (${aggTxt})`;
   }
   if(PERFIL_ESTADO.modo === 'rango'){
-    return `${aggTxt} del ${PERFIL_ESTADO.desde || '—'} al ${PERFIL_ESTADO.hasta || '—'}`;
+    return `${PERFIL_ESTADO.desde || '—'} al ${PERFIL_ESTADO.hasta || '—'} (${aggTxt})`;
   }
   return aggTxt;
 }
@@ -8237,17 +8288,18 @@ function perfilRenderizar(){
   const seleccionados = PERFIL_PUNTOS_CATALOGO.filter(pt =>
     PERFIL_ESTADO.puntos.has(pt.cod) && (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0
   );
+  $('#perfil-btn-puntos-txt').textContent = `Puntos seleccionados (${seleccionados.length})`;
+
   const datos = seleccionados.map(perfilCalcularPunto);
   const conValor = datos.filter(d => d.valor !== null);
-
   const periodoTxt = perfilTextoPeriodo();
-  $('#perfil-grafico-titulo').textContent = `PERFIL DE ${ep.tituloBase}${ep.unidad ? ' (' + ep.unidad + ')' : ''}`;
-  $('#perfil-grafico-sub').textContent = `${periodoTxt} · ${conValor.length} de ${datos.length} puntos seleccionados con datos`;
+  $('#perfil-pulpas-sub').textContent = `${ep.tituloBase}${ep.unidad ? ' (' + ep.unidad + ')' : ''} · ${periodoTxt} · ${conValor.length} de ${datos.length} puntos con datos`;
 
-  // KPIs
-  const kpiEl = $('#perfil-kpis');
+  // Tarjeta lateral RESUMEN DEL PERFIL
+  const resBody = $('#perfil-resumen-body');
   if(!conValor.length){
-    kpiEl.innerHTML = '';
+    PERFIL_ESTADO.ultimoResumen = [];
+    resBody.innerHTML = '<div style="font-size:12.5px;color:#64748b">Sin lecturas en el período seleccionado.</div>';
   } else {
     const maxObj = conValor.reduce((a,b) => b.valor > a.valor ? b : a);
     const minObj = conValor.reduce((a,b) => b.valor < a.valor ? b : a);
@@ -8258,32 +8310,39 @@ function perfilRenderizar(){
     if(conValor.length >= 2 && primero.valor !== 0){
       const pct = ((primero.valor - ultimo.valor) / primero.valor) * 100;
       varTxt = `${pct >= 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
-      varSub = `${primero.corto} (${primero.valor.toFixed(dec)}) → ${ultimo.corto} (${ultimo.valor.toFixed(dec)})`;
+      varSub = `${primero.corto} → ${ultimo.corto}`;
     }
-    kpiEl.innerHTML = `
-      <div class="perfil-kpi"><div class="k-lbl">Máximo del perfil</div><div class="k-val" style="color:${color}">${maxObj.valor.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${esc(maxObj.nom)} (${esc(maxObj.cod)})</div></div>
-      <div class="perfil-kpi"><div class="k-lbl">Mínimo del perfil</div><div class="k-val">${minObj.valor.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${esc(minObj.nom)} (${esc(minObj.cod)})</div></div>
-      <div class="perfil-kpi"><div class="k-lbl">Promedio del perfil</div><div class="k-val">${promGral.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${conValor.length} punto${conValor.length===1?'':'s'} con lecturas</div></div>
-      <div class="perfil-kpi"><div class="k-lbl">${PERFIL_ESTADO.param === 'au' ? 'Adsorción / Caída' : 'Variación inicio → fin'}</div><div class="k-val">${varTxt}</div><div class="k-sub">${esc(varSub)}</div></div>
-    `;
+    const items = [
+      { lbl:'MÁXIMO', val:`${maxObj.valor.toFixed(dec)}${suf}`, sub:maxObj.nom, col:color },
+      { lbl:'MÍNIMO', val:`${minObj.valor.toFixed(dec)}${suf}`, sub:minObj.nom, col:'#0f172a' },
+      { lbl:'PROMEDIO', val:`${promGral.toFixed(dec)}${suf}`, sub:`${conValor.length} punto${conValor.length===1?'':'s'} con datos`, col:'#0f172a' },
+      { lbl:PERFIL_ESTADO.param === 'au' ? 'ADSORCIÓN / CAÍDA' : 'VARIACIÓN INICIO → FIN', val:varTxt, sub:varSub, col:'#15803d' },
+    ];
+    PERFIL_ESTADO.ultimoResumen = items;
+    resBody.innerHTML = items.map(it => `<div class="perfil-res-item">
+      <div class="perfil-res-lbl">${esc(it.lbl)}</div>
+      <div class="perfil-res-val" style="color:${it.col}">${esc(it.val)}</div>
+      <div class="perfil-res-sub">${esc(it.sub)}</div>
+    </div>`).join('');
   }
 
   // Gráfico SVG
   const wrap = $('#perfil-svg-wrap');
   if(!datos.length){
-    wrap.innerHTML = '<div class="perfil-vacio">Seleccione al menos un punto de muestreo para generar el gráfico de perfil.</div>';
+    wrap.innerHTML = '<div class="perfil-vacio">Abre <strong>Puntos seleccionados</strong> arriba y elige los puntos del circuito para generar el perfil.</div>';
     $('#perfil-tabla-wrap').innerHTML = '';
     return;
   }
   if(!conValor.length){
-    wrap.innerHTML = `<div class="perfil-vacio">No hay lecturas registradas para <strong>${esc(ep.tituloBase)}</strong> en <strong>${esc(periodoTxt)}</strong> para los puntos seleccionados. Pruebe cambiando la fecha o el período.</div>`;
+    wrap.innerHTML = `<div class="perfil-vacio">No hay lecturas registradas para <strong>${esc(ep.tituloBase)}</strong> en <strong>${esc(periodoTxt)}</strong>. Cambie la fecha o el modo de período.</div>`;
     $('#perfil-tabla-wrap').innerHTML = '';
     return;
   }
 
-  const W = Math.max(920, 140 + datos.length * 68);
-  const H = 440;
-  const mL = 72, mR = 32, mT = 48, mB = 88;
+  const W = Math.max(820, 160 + datos.length * 56);
+  const H = 400;
+  const mL = 74, mR = 28, mT = 48, mB = 76;
+  const padX = 24;
   const plotW = W - mL - mR;
   const plotH = H - mT - mB;
 
@@ -8294,60 +8353,56 @@ function perfilRenderizar(){
     yMax = Math.ceil(Math.max(yMax, 12.0) * 2) / 2;
   } else {
     yMin = 0;
-    yMax = yMax > 0 ? yMax * 1.15 : 1;
+    yMax = yMax > 0 ? yMax * 1.18 : 1;
   }
   if(yMax <= yMin) yMax = yMin + 1;
 
-  const px = i => datos.length === 1 ? mL + plotW / 2 : mL + (i / (datos.length - 1)) * plotW;
+  const px = i => datos.length === 1
+    ? mL + plotW / 2
+    : mL + padX + (i / (datos.length - 1)) * (plotW - padX * 2);
   const py = v => mT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
-  // Cuadrícula Y (6 divisiones)
-  const ticksY = 6;
+  const ticksY = 5;
   let gridSvg = '';
   for(let t = 0; t <= ticksY; t++){
     const v = yMin + (t / ticksY) * (yMax - yMin);
     const y = py(v);
     gridSvg += `<line x1="${mL}" y1="${y.toFixed(1)}" x2="${W - mR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
-    gridSvg += `<text x="${mL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#475569">${v.toFixed(dec)}</text>`;
+    gridSvg += `<text x="${mL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#64748b">${v.toFixed(dec === 3 ? 2 : 1)}</text>`;
   }
 
-  // Líneas de conexión (sólida entre puntos consecutivos con dato; punteada cuando salta puntos sin dato)
   let segSvg = '';
   const ptsConIdx = datos.map((d, i) => ({...d, i})).filter(d => d.valor !== null);
-  // Área bajo la curva continua entre puntos con dato
   if(ptsConIdx.length >= 2){
     const dArea = ptsConIdx.map((p, k) => `${k === 0 ? 'M' : 'L'}${px(p.i).toFixed(1)},${py(p.valor).toFixed(1)}`).join(' ')
       + ` L${px(ptsConIdx[ptsConIdx.length-1].i).toFixed(1)},${(mT + plotH).toFixed(1)}`
       + ` L${px(ptsConIdx[0].i).toFixed(1)},${(mT + plotH).toFixed(1)} Z`;
-    segSvg += `<path d="${dArea}" fill="url(#perfilGrad)" opacity="0.22"/>`;
+    segSvg += `<path d="${dArea}" fill="url(#perfilGrad)" opacity="0.18"/>`;
   }
   for(let k = 0; k < ptsConIdx.length - 1; k++){
     const a = ptsConIdx[k], b = ptsConIdx[k + 1];
     const salto = (b.i - a.i) > 1;
-    segSvg += `<line x1="${px(a.i).toFixed(1)}" y1="${py(a.valor).toFixed(1)}" x2="${px(b.i).toFixed(1)}" y2="${py(b.valor).toFixed(1)}" stroke="${color}" stroke-width="${salto ? '2.2' : '3'}" ${salto ? 'stroke-dasharray="6,5" opacity="0.7"' : ''}/>`;
+    segSvg += `<line x1="${px(a.i).toFixed(1)}" y1="${py(a.valor).toFixed(1)}" x2="${px(b.i).toFixed(1)}" y2="${py(b.valor).toFixed(1)}" stroke="${color}" stroke-width="${salto ? '2.2' : '2.8'}" ${salto ? 'stroke-dasharray="6,5" opacity="0.7"' : ''}/>`;
   }
 
-  // Nodos, etiquetas y eje X
   let nodesSvg = '';
   let xAxisSvg = '';
-  const rotarX = datos.length > 10;
+  const rotarX = datos.length > 8;
   datos.forEach((d, i) => {
     const x = px(i);
-    // Línea guía vertical tenue
-    xAxisSvg += `<line x1="${x.toFixed(1)}" y1="${mT}" x2="${x.toFixed(1)}" y2="${(mT + plotH).toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
     if(rotarX){
-      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 16).toFixed(1)}" transform="rotate(-32 ${x.toFixed(1)} ${(mT + plotH + 16).toFixed(1)})" text-anchor="end" font-size="11.5" font-weight="700" fill="${d.valor === null ? '#94a3b8' : '#1e293b'}">${esc(d.corto)}</text>`;
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 16).toFixed(1)}" transform="rotate(-32 ${x.toFixed(1)} ${(mT + plotH + 16).toFixed(1)})" text-anchor="end" font-size="11.5" font-weight="600" fill="${d.valor === null ? '#94a3b8' : '#334155'}">${esc(d.corto)}</text>`;
     } else {
-      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 22).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${d.valor === null ? '#94a3b8' : '#1e293b'}">${esc(d.corto)}</text>`;
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 22).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${d.valor === null ? '#94a3b8' : '#334155'}">${esc(d.corto)}</text>`;
     }
 
     if(d.valor !== null){
       const y = py(d.valor);
-      const yLbl = Math.max(mT + 14, y - 12);
+      const yLbl = Math.max(mT + 14, y - 11);
       nodesSvg += `<g>
         <title>${esc(d.nom)} (${esc(d.cod)}): ${d.valor.toFixed(dec)}${esc(suf)} · n=${d.n} (mín ${d.min.toFixed(dec)}, máx ${d.max.toFixed(dec)})</title>
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${color}" stroke-width="3"/>
-        <text x="${x.toFixed(1)}" y="${yLbl.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${d.valor.toFixed(dec)}</text>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="#fff" stroke="${color}" stroke-width="2.6"/>
+        <text x="${x.toFixed(1)}" y="${yLbl.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${d.valor.toFixed(dec)}</text>
       </g>`;
     } else {
       nodesSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-style="italic" fill="#94a3b8">s/d</text>`;
@@ -8358,29 +8413,29 @@ function perfilRenderizar(){
   wrap.innerHTML = `<svg id="svg-perfil-pulpas" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
     <defs>
       <linearGradient id="perfilGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${color}" stop-opacity="0.75"/>
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.8"/>
         <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
       </linearGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="#ffffff"/>
     <text x="${W / 2}" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#14284b">${esc(tituloSvg)}</text>
-    <text x="18" y="${mT + plotH / 2}" transform="rotate(-90 18 ${mT + plotH / 2})" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${esc(ep.etiquetaEje)}</text>
-    ${xAxisSvg}
+    <text x="18" y="${mT + plotH / 2}" transform="rotate(-90 18 ${mT + plotH / 2})" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ep.etiquetaEje)}</text>
     ${gridSvg}
-    <line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + plotH}" stroke="#64748b" stroke-width="1.5"/>
-    <line x1="${mL}" y1="${mT + plotH}" x2="${W - mR}" y2="${mT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + plotH}" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="${mL}" y1="${mT + plotH}" x2="${W - mR}" y2="${mT + plotH}" stroke="#94a3b8" stroke-width="1.2"/>
     ${segSvg}
     ${nodesSvg}
+    ${xAxisSvg}
   </svg>`;
 
-  // Tabla numérica
+  // Tabla numérica (solo visible cuando Ver Tabla está activo)
   $('#perfil-tabla-wrap').innerHTML = `<table class="perfil-tabla">
     <thead>
       <tr>
         <th>#</th>
         <th>Punto de Muestreo</th>
         <th>Código</th>
-        <th>Frecuencia</th>
+        <th>Etapa</th>
         <th class="num">Valor Graficado${ep.unidad ? ' (' + esc(ep.unidad) + ')' : ''}</th>
         <th class="num">Promedio</th>
         <th class="num">Mínimo</th>
@@ -8393,7 +8448,7 @@ function perfilRenderizar(){
         <td>${idx + 1}</td>
         <td><strong>${esc(d.nom)}</strong></td>
         <td>${esc(d.cod)}</td>
-        <td>${d.freq}</td>
+        <td>${esc(d.grupo)}</td>
         <td class="num"><strong>${d.valor !== null ? d.valor.toFixed(dec) : 's/d'}</strong></td>
         <td class="num">${d.prom !== null ? d.prom.toFixed(dec) : '—'}</td>
         <td class="num">${d.min !== null ? d.min.toFixed(dec) : '—'}</td>
@@ -8407,24 +8462,50 @@ function perfilRenderizar(){
 function descargarPerfilPulpasPng(){
   const svg = $('#svg-perfil-pulpas');
   if(!svg){ avisar('No hay gráfico disponible para descargar.'); return; }
-  const vb = (svg.getAttribute('viewBox') || '0 0 1100 440').trim().split(/\s+/).map(Number);
-  const svgW = vb[2] || 1100, svgH = vb[3] || 440;
+  const vb = (svg.getAttribute('viewBox') || '0 0 960 400').trim().split(/\s+/).map(Number);
+  const svgW = vb[2] || 960, svgH = vb[3] || 400;
   const clone = svg.cloneNode(true);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(svgW));
   clone.setAttribute('height', String(svgH));
   const svgStr = new XMLSerializer().serializeToString(clone);
+  const items = PERFIL_ESTADO.ultimoResumen || [];
   const img = new Image();
   img.onload = ()=>{
     const scale = 2;
+    const pad = 20, gap = 20;
+    const cardW = items.length ? 240 : 0;
+    const totalW = pad + svgW + (cardW ? gap + cardW : 0) + pad;
+    const totalH = pad + Math.max(svgH, 340) + pad;
     const canvas = document.createElement('canvas');
-    canvas.width = svgW * scale;
-    canvas.height = svgH * scale;
+    canvas.width = Math.round(totalW * scale);
+    canvas.height = Math.round(totalH * scale);
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, svgW, svgH);
-    ctx.drawImage(img, 0, 0, svgW, svgH);
+    ctx.fillRect(0, 0, totalW, totalH);
+    ctx.drawImage(img, pad, pad, svgW, svgH);
+
+    if(cardW){
+      const cx = pad + svgW + gap, cy = pad, ch = Math.min(svgH, 340);
+      ctx.strokeStyle = '#1e3a6e'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx, cy, cardW, ch);
+      ctx.fillStyle = '#1e3a6e';
+      ctx.fillRect(cx, cy, cardW, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Segoe UI, Arial, sans-serif';
+      ctx.fillText('RESUMEN DEL PERFIL', cx + 14, cy + 21);
+      let ry = cy + 56;
+      items.forEach(it => {
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px Segoe UI, Arial, sans-serif';
+        ctx.fillText(it.lbl, cx + 14, ry);
+        ctx.fillStyle = it.col || '#0f172a'; ctx.font = 'bold 19px Segoe UI, Arial, sans-serif';
+        ctx.fillText(it.val, cx + 14, ry + 22);
+        ctx.fillStyle = '#475569'; ctx.font = '11.5px Segoe UI, Arial, sans-serif';
+        ctx.fillText(it.sub, cx + 14, ry + 38);
+        ry += 68;
+      });
+    }
     const a = document.createElement('a');
     const sufFecha = PERFIL_ESTADO.modo === 'dia' ? PERFIL_ESTADO.dia : (PERFIL_ESTADO.modo === 'mes' ? PERFIL_ESTADO.mes : `${PERFIL_ESTADO.desde}_${PERFIL_ESTADO.hasta}`);
     a.download = `PERFIL_${PERFIL_ESTADO.param.toUpperCase()}_${sufFecha || 'REVEMIN'}.png`;
@@ -8438,9 +8519,15 @@ async function abrirPerfilPulpas(){
   await cargarRegistrosPuntuales();
   if(!PERFIL_ESTADO.iniciado){
     PERFIL_ESTADO.iniciado = true;
+    $('#perfil-select-param').addEventListener('change', ev => {
+      PERFIL_ESTADO.param = ev.target.value;
+      perfilSincronizarSelectores();
+      perfilPintarPopover();
+      perfilRenderizar();
+    });
     $('#perfil-modo-periodo').addEventListener('change', ev => {
       PERFIL_ESTADO.modo = ev.target.value;
-      perfilSincronizarSelectoresFecha();
+      perfilSincronizarSelectores();
       perfilRenderizar();
     });
     $('#perfil-select-dia').addEventListener('change', ev => {
@@ -8479,18 +8566,31 @@ async function abrirPerfilPulpas(){
       PERFIL_ESTADO.agregacion = ev.target.value;
       perfilRenderizar();
     });
+    $('#perfil-btn-puntos').addEventListener('click', ev => {
+      ev.stopPropagation();
+      perfilSetPopover(!PERFIL_ESTADO.popoverAbierto);
+    });
+    $('#perfil-pop-cerrar').addEventListener('click', ()=> perfilSetPopover(false));
+    $('#perfil-popover').addEventListener('click', ev => ev.stopPropagation());
+    document.addEventListener('click', ()=>{ if(PERFIL_ESTADO.popoverAbierto) perfilSetPopover(false); });
     document.querySelectorAll('[data-perfil-preset]').forEach(btn => {
       btn.addEventListener('click', ()=>{
-        const preset = PERFIL_PRESETS[btn.dataset.perfilPreset] || [];
-        PERFIL_ESTADO.puntos = new Set(preset);
-        perfilPintarControles();
+        PERFIL_ESTADO.puntos = new Set(PERFIL_PRESETS[btn.dataset.perfilPreset] || []);
+        perfilPintarPopover();
         perfilRenderizar();
       });
     });
+    $('#btn-perfil-ver-tabla').addEventListener('click', ()=>{
+      PERFIL_ESTADO.verTabla = !PERFIL_ESTADO.verTabla;
+      $('#perfil-tabla-card').hidden = !PERFIL_ESTADO.verTabla;
+      $('#btn-perfil-ver-tabla').classList.toggle('activo', PERFIL_ESTADO.verTabla);
+      $('#btn-perfil-ver-tabla').textContent = PERFIL_ESTADO.verTabla ? 'Ocultar Tabla' : 'Ver Tabla';
+    });
     $('#btn-descargar-perfil-png').addEventListener('click', descargarPerfilPulpasPng);
   }
-  perfilSincronizarSelectoresFecha();
-  perfilPintarControles();
+  perfilSetPopover(false);
+  perfilSincronizarSelectores();
+  perfilPintarPopover();
   perfilRenderizar();
 }
 
