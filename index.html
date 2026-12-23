@@ -758,6 +758,63 @@
     .rejilla-lineal{flex-wrap:wrap}
     .rejilla-lineal .campo{flex:1 1 45%}
   }
+  /* ---------- Perfil de Pulpas y Solución ---------- */
+  .zona-perfil-pulpas{flex:1; overflow:auto; padding:16px 20px 44px; display:flex; flex-direction:column; gap:14px; background:#f5f7fb}
+  .perfil-card{background:#fff; border:1px solid #d9e1ec; border-radius:10px; padding:14px 16px; box-shadow:0 1px 4px rgba(18,32,68,.06)}
+  .perfil-fila-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px}
+  .perfil-bloque-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#4b5c78; margin-bottom:6px}
+  .perfil-param-bar{display:flex; flex-wrap:wrap; gap:6px}
+  .perfil-param-btn{
+    border:1.5px solid #cbd5e1; background:#f8fafc; color:#1e293b; border-radius:8px;
+    padding:7px 13px; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s;
+  }
+  .perfil-param-btn:hover{border-color:#2E75B6; background:#eff6ff}
+  .perfil-param-btn.activo{background:#1e3a6e; border-color:#1e3a6e; color:#fff; box-shadow:0 2px 6px rgba(30,58,110,.25)}
+  .perfil-periodo-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+  .perfil-periodo-bar select, .perfil-periodo-bar input[type="date"]{
+    border:1.5px solid #cbd5e1; border-radius:7px; padding:6px 10px; font-size:13px; background:#fff; color:#1e293b; font-weight:600;
+  }
+  .perfil-nav-dia{
+    border:1.5px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:7px;
+    width:32px; height:32px; cursor:pointer; font-weight:700; font-size:14px; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .perfil-nav-dia:hover{background:#eff6ff; border-color:#2E75B6}
+  .perfil-presets{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px}
+  .perfil-preset-btn{
+    border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px;
+    padding:4px 11px; font-size:12px; font-weight:600; cursor:pointer;
+  }
+  .perfil-preset-btn:hover{background:#eff6ff; border-color:#2E75B6; color:#1e3a6e}
+  .perfil-puntos-grid{display:flex; flex-wrap:wrap; gap:6px}
+  .perfil-punto-chip{
+    display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:8px;
+    border:1.5px solid #cbd5e1; background:#fff; color:#334155; font-size:12.5px; font-weight:600;
+    cursor:pointer; user-select:none; transition:all .14s;
+  }
+  .perfil-punto-chip:hover:not(.deshabilitado){border-color:#2E75B6; background:#f0f7ff}
+  .perfil-punto-chip.activo{background:#e8f1fb; border-color:#2E75B6; color:#133a6b; box-shadow:inset 0 0 0 1px rgba(46,117,182,.2)}
+  .perfil-punto-chip.deshabilitado{opacity:.42; cursor:not-allowed; background:#f1f5f9}
+  .perfil-punto-chip .dot{width:8px; height:8px; border-radius:50%; background:#cbd5e1; flex:0 0 auto}
+  .perfil-punto-chip.activo .dot{background:#2E75B6}
+  .perfil-punto-chip .tag-freq{font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; background:#e2e8f0; color:#475569}
+  .perfil-punto-chip.activo .tag-freq{background:#cfe2f7; color:#133a6b}
+  .perfil-kpis{display:grid; grid-template-columns:repeat(4, minmax(140px, 1fr)); gap:10px}
+  .perfil-kpi{background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px}
+  .perfil-kpi .k-lbl{font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; letter-spacing:.04em}
+  .perfil-kpi .k-val{font-size:20px; font-weight:800; color:#0f172a; margin-top:2px}
+  .perfil-kpi .k-sub{font-size:11.5px; color:#475569; margin-top:2px}
+  .perfil-grafico-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+  .perfil-grafico-titulo{font-size:15px; font-weight:800; color:#14284b}
+  .perfil-grafico-sub{font-size:12.5px; color:#52637d}
+  .perfil-svg-wrap{width:100%; overflow-x:auto; background:#fff}
+  .perfil-svg-wrap svg{display:block; width:100%; min-width:680px; height:auto}
+  .perfil-tabla{width:100%; border-collapse:collapse; font-size:13px}
+  .perfil-tabla th{background:#1e3a6e; color:#fff; padding:8px 10px; text-align:left; font-weight:700}
+  .perfil-tabla td{padding:7px 10px; border-bottom:1px solid #e2e8f0}
+  .perfil-tabla tr:nth-child(even) td{background:#f8fafc}
+  .perfil-tabla .num{text-align:right; font-variant-numeric:tabular-nums}
+  .perfil-vacio{padding:40px 20px; text-align:center; color:#64748b; font-size:14px}
+  @media (max-width:900px){ .perfil-kpis{grid-template-columns:repeat(2,1fr)} }
   @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 
@@ -778,9 +835,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
     <span>Stock de Patio</span>
   </button>
-  <button class="sidebar-item" type="button" data-sidebar-item>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/></svg>
-    <span>Opción 4</span>
+  <button class="sidebar-item" type="button" data-sidebar-item data-sidebar-abrir="perfil-pulpas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 5-7"/><circle cx="6" cy="15" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="14" cy="13" r="1.4" fill="currentColor"/><circle cx="19" cy="6" r="1.4" fill="currentColor"/></svg>
+    <span>Perfil de Pulpas y Solución</span>
   </button>
   <button class="sidebar-item" type="button" data-sidebar-item>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18" rx="1"/><rect x="14" y="8" width="6" height="13" rx="1"/><path d="M7 7h.01M7 10h.01M7 13h.01M7 16h.01M10.5 7h.01M10.5 10h.01M10.5 13h.01M10.5 16h.01"/></svg>
@@ -993,6 +1050,92 @@
     </div>
   </div>
   <div class="zona-tabla" id="zona-stock-patio"></div>
+</section>
+
+<section class="modulo" id="modulo-perfil-pulpas">
+  <div class="barra">
+    <div>
+      <div class="titulo">PERFIL DE PULPAS Y SOLUCIÓN</div>
+      <div class="sub" id="perfil-pulpas-sub">Comportamiento por etapa del circuito de molienda, lixiviación y adsorción</div>
+    </div>
+  </div>
+
+  <div class="zona-perfil-pulpas">
+    <div class="perfil-card">
+      <div class="perfil-fila-top">
+        <div>
+          <div class="perfil-bloque-label">1. Parámetro</div>
+          <div class="perfil-param-bar" id="perfil-param-bar"></div>
+        </div>
+        <div>
+          <div class="perfil-bloque-label">2. Período y agregación</div>
+          <div class="perfil-periodo-bar" id="perfil-periodo-bar">
+            <select id="perfil-modo-periodo" aria-label="Modo de período">
+              <option value="dia">Por día</option>
+              <option value="mes">Promedio mensual</option>
+              <option value="rango">Rango de fechas</option>
+            </select>
+            <span id="perfil-ctrl-dia" style="display:inline-flex; align-items:center; gap:5px">
+              <button type="button" class="perfil-nav-dia" id="perfil-dia-prev" title="Día anterior">&#9664;</button>
+              <select id="perfil-select-dia" aria-label="Fecha"></select>
+              <button type="button" class="perfil-nav-dia" id="perfil-dia-next" title="Día siguiente">&#9654;</button>
+            </span>
+            <span id="perfil-ctrl-mes" style="display:none">
+              <select id="perfil-select-mes" aria-label="Mes"></select>
+            </span>
+            <span id="perfil-ctrl-rango" style="display:none; align-items:center; gap:6px">
+              <input type="date" id="perfil-fecha-desde" aria-label="Fecha desde">
+              <span style="font-size:12px; color:#64748b">a</span>
+              <input type="date" id="perfil-fecha-hasta" aria-label="Fecha hasta">
+            </span>
+            <select id="perfil-agregacion" aria-label="Estadístico">
+              <option value="prom">Promedio</option>
+              <option value="ult">Última lectura</option>
+              <option value="max">Máximo</option>
+              <option value="min">Mínimo</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0">
+        <div class="perfil-bloque-label">3. Puntos de muestreo (en orden de flujo del proceso)</div>
+        <div class="perfil-presets">
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="circuito">Circuito Completo (Hidro → Cola CIP)</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="puntuales">Solo Puntuales 2h</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="pulpas">Solo Pulpas 12h</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="todos">Todos los puntos</button>
+          <button type="button" class="perfil-preset-btn" data-perfil-preset="limpiar">Limpiar</button>
+        </div>
+        <div class="perfil-puntos-grid" id="perfil-puntos-grid"></div>
+      </div>
+    </div>
+
+    <div class="perfil-kpis" id="perfil-kpis"></div>
+
+    <div class="perfil-card">
+      <div class="perfil-grafico-head">
+        <div>
+          <div class="perfil-grafico-titulo" id="perfil-grafico-titulo"></div>
+          <div class="perfil-grafico-sub" id="perfil-grafico-sub"></div>
+        </div>
+        <button type="button" class="proc-btn btn-excel-blanco" id="btn-descargar-perfil-png" style="display:inline-flex; align-items:center; gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2A38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5" fill="#1E2A38" stroke="none"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          Descargar Gráfico
+        </button>
+      </div>
+      <div class="perfil-svg-wrap" id="perfil-svg-wrap"></div>
+    </div>
+
+    <div class="perfil-card" id="perfil-tabla-card">
+      <div class="perfil-bloque-label" style="margin-bottom:8px">Detalle numérico del perfil</div>
+      <div style="overflow-x:auto" id="perfil-tabla-wrap"></div>
+    </div>
+  </div>
 </section>
 
 <div class="telon" id="telon-finalizar-aliment">
@@ -2246,6 +2389,7 @@ function volverAlMenu(){
   $('#modulo').classList.remove('activo');
   $('#modulo-informe-diario')?.classList.remove('activo');
   $('#modulo-stock-patio')?.classList.remove('activo');
+  $('#modulo-perfil-pulpas')?.classList.remove('activo');
   $('#menu-puntuales-parametros').style.display = 'none';
   $('#menu-puntuales-registrar').style.display = 'none';
   $('#menu-puntuales-puntos').style.display = 'none';
@@ -7750,6 +7894,7 @@ function cerrarPantallasSidebar(){
   $('#modulo').classList.remove('activo');
   $('#modulo-informe-diario').classList.remove('activo');
   $('#modulo-stock-patio').classList.remove('activo');
+  $('#modulo-perfil-pulpas').classList.remove('activo');
 }
 document.querySelectorAll('#sidebar [data-sidebar-item]').forEach(boton=>{
   boton.addEventListener('click', ()=>{
@@ -7765,6 +7910,10 @@ document.querySelectorAll('#sidebar [data-sidebar-item]').forEach(boton=>{
       cerrarPantallasSidebar();
       $('#modulo-stock-patio').classList.add('activo');
       abrirStockPatio();
+    } else if(boton.dataset.sidebarAbrir === 'perfil-pulpas'){
+      cerrarPantallasSidebar();
+      $('#modulo-perfil-pulpas').classList.add('activo');
+      abrirPerfilPulpas();
     }
     cerrarSidebarMovil();
   });
@@ -7881,6 +8030,469 @@ $('#btn-stock-patio-exportar').addEventListener('click', (ev)=>{
   });
 });
 document.addEventListener('click', cerrarMenuExportarStock);
+
+/* ---------- Perfil de Pulpas y Solución ---------- */
+const PERFIL_PUNTOS_CATALOGO = [
+  {cod:'R-080',     nom:'Sol. Molienda',   corto:'Molienda',   freq:'2h'},
+  {cod:'M3',        nom:'Molino 3',        corto:'M3',         freq:'12h'},
+  {cod:'R-069-068', nom:'Sobreflujo Hidro',corto:'Hidro',      freq:'2h'},
+  {cod:'Pre-Lix',   nom:'Pre-Lix 2',       corto:'Pre-Lix',    freq:'2h'},
+  {cod:'CIL-1',     nom:'CIL-1',           corto:'CIL-1',      freq:'2h'},
+  {cod:'CIL-2',     nom:'CIL-2',           corto:'CIL-2',      freq:'12h'},
+  {cod:'CIL-3',     nom:'CIL-3',           corto:'CIL-3',      freq:'12h'},
+  {cod:'CIL-4',     nom:'CIL-4',           corto:'CIL-4',      freq:'2h'},
+  {cod:'CIP-1',     nom:'CIP-1',           corto:'CIP-1',      freq:'2h'},
+  {cod:'CIP-2',     nom:'CIP-2',           corto:'CIP-2',      freq:'12h'},
+  {cod:'CIP-3',     nom:'CIP-3',           corto:'CIP-3',      freq:'12h'},
+  {cod:'CIP-4',     nom:'CIP-4',           corto:'CIP-4',      freq:'12h'},
+  {cod:'CIP-5',     nom:'CIP-5',           corto:'CIP-5',      freq:'12h'},
+  {cod:'CIP-7',     nom:'CIP-7',           corto:'CIP-7',      freq:'12h'},
+  {cod:'CIP-8',     nom:'CIP-8',           corto:'CIP-8',      freq:'12h'},
+  {cod:'CIP-9',     nom:'CIP-9',           corto:'CIP-9',      freq:'12h'},
+  {cod:'CIP-10',    nom:'CIP-10',          corto:'CIP-10',     freq:'12h'},
+  {cod:'R-075-074', nom:'Cola CIP',        corto:'Cola CIP',   freq:'2h'},
+  {cod:'R-067',     nom:'Sol. Espesador',  corto:'Espesador',  freq:'2h'},
+  {cod:'R-070',     nom:'Descarga CIC',    corto:'Desc. CIC',  freq:'2h'},
+];
+
+const PERFIL_PRESETS = {
+  circuito:  ['R-069-068','Pre-Lix','CIL-1','CIL-2','CIL-3','CIL-4','CIP-1','CIP-2','CIP-3','CIP-4','CIP-5','CIP-7','CIP-8','CIP-9','CIP-10','R-075-074'],
+  puntuales: ['R-069-068','Pre-Lix','CIL-1','CIL-4','CIP-1','R-075-074'],
+  pulpas:    ['M3','CIL-2','CIL-3','CIP-2','CIP-3','CIP-4','CIP-5','CIP-7','CIP-8','CIP-9','CIP-10'],
+  todos:     PERFIL_PUNTOS_CATALOGO.map(x => x.cod),
+  limpiar:   [],
+};
+
+const PERFIL_ESTADO = {
+  iniciado: false,
+  param: 'au',
+  modo: 'dia',      // 'dia' | 'mes' | 'rango'
+  agregacion: 'prom', // 'prom' | 'ult' | 'max' | 'min'
+  dia: '',
+  mes: '',
+  desde: '',
+  hasta: '',
+  puntos: new Set(PERFIL_PRESETS.circuito),
+  fechasDisponibles: [],
+  mesesDisponibles: [],
+};
+
+function perfilColorParam(k){
+  return ({au:'#1D5FA7', as:'#B45309', ph:'#0F766E', cn:'#7C3AED', ca:'#C2410C'})[k] || '#1D5FA7';
+}
+
+function perfilRecopilarFechas(param){
+  const setFechas = new Set();
+  for(const pt of PERFIL_PUNTOS_CATALOGO){
+    const hist = historicoCombinadoPunto(pt.cod, param) || [];
+    for(const e of hist){
+      if(e && e.f && Array.isArray(e.v) && e.v.length) setFechas.add(e.f);
+    }
+  }
+  return [...setFechas].sort();
+}
+
+function perfilMejorFechaInicial(fechas, param){
+  // Prefiere la fecha más reciente que tenga también pulpas 12h (p. ej. CIP-2..10) para mostrar el perfil completo
+  const m3 = new Set((historicoCombinadoPunto('M3', param) || []).filter(e => e.v && e.v.length).map(e => e.f));
+  for(let i = fechas.length - 1; i >= 0; i--){
+    if(m3.has(fechas[i])) return fechas[i];
+  }
+  return fechas[fechas.length - 1] || '';
+}
+
+function perfilSincronizarSelectoresFecha(){
+  const fechas = perfilRecopilarFechas(PERFIL_ESTADO.param);
+  PERFIL_ESTADO.fechasDisponibles = fechas;
+  const meses = [...new Set(fechas.map(f => f.slice(0, 7)))].sort();
+  PERFIL_ESTADO.mesesDisponibles = meses;
+
+  if(!PERFIL_ESTADO.dia || !fechas.includes(PERFIL_ESTADO.dia)){
+    PERFIL_ESTADO.dia = perfilMejorFechaInicial(fechas, PERFIL_ESTADO.param);
+  }
+  if(!PERFIL_ESTADO.mes || !meses.includes(PERFIL_ESTADO.mes)){
+    PERFIL_ESTADO.mes = meses[meses.length - 1] || '';
+  }
+  if(!PERFIL_ESTADO.desde || !PERFIL_ESTADO.hasta){
+    const ult = fechas[fechas.length - 1] || '';
+    const ini = fechas[Math.max(0, fechas.length - 7)] || ult;
+    PERFIL_ESTADO.desde = ini;
+    PERFIL_ESTADO.hasta = ult;
+  }
+
+  const selDia = $('#perfil-select-dia');
+  selDia.innerHTML = [...fechas].reverse().map(f => {
+    const [y,m,d] = f.split('-');
+    return `<option value="${f}">${d}/${m}/${y}</option>`;
+  }).join('');
+  selDia.value = PERFIL_ESTADO.dia;
+
+  const selMes = $('#perfil-select-mes');
+  const NOM_MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  selMes.innerHTML = [...meses].reverse().map(ym => {
+    const [y,m] = ym.split('-');
+    return `<option value="${ym}">${NOM_MES[Number(m)-1] || m} ${y}</option>`;
+  }).join('');
+  selMes.value = PERFIL_ESTADO.mes;
+
+  $('#perfil-fecha-desde').value = PERFIL_ESTADO.desde;
+  $('#perfil-fecha-hasta').value = PERFIL_ESTADO.hasta;
+  $('#perfil-modo-periodo').value = PERFIL_ESTADO.modo;
+  $('#perfil-agregacion').value = PERFIL_ESTADO.agregacion;
+
+  $('#perfil-ctrl-dia').style.display = PERFIL_ESTADO.modo === 'dia' ? 'inline-flex' : 'none';
+  $('#perfil-ctrl-mes').style.display = PERFIL_ESTADO.modo === 'mes' ? 'inline-flex' : 'none';
+  $('#perfil-ctrl-rango').style.display = PERFIL_ESTADO.modo === 'rango' ? 'inline-flex' : 'none';
+}
+
+function perfilPintarControles(){
+  // Botones de parámetro
+  const bar = $('#perfil-param-bar');
+  bar.innerHTML = ORDEN_PARAMS.map(k => {
+    const e = ETIQUETAS_PARAM[k];
+    const lbl = e.unidad ? `${e.tituloBase} (${e.unidad})` : e.tituloBase;
+    return `<button type="button" class="perfil-param-btn${PERFIL_ESTADO.param === k ? ' activo' : ''}" data-perfil-param="${k}">${esc(lbl)}</button>`;
+  }).join('');
+  bar.querySelectorAll('[data-perfil-param]').forEach(btn => {
+    btn.addEventListener('click', ()=>{
+      PERFIL_ESTADO.param = btn.dataset.perfilParam;
+      perfilSincronizarSelectoresFecha();
+      perfilPintarControles();
+      perfilRenderizar();
+    });
+  });
+
+  // Chips de puntos de muestreo
+  const grid = $('#perfil-puntos-grid');
+  grid.innerHTML = PERFIL_PUNTOS_CATALOGO.map(pt => {
+    const tieneSerie = (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0;
+    const activo = tieneSerie && PERFIL_ESTADO.puntos.has(pt.cod);
+    return `<button type="button" class="perfil-punto-chip${activo ? ' activo' : ''}${tieneSerie ? '' : ' deshabilitado'}" data-perfil-punto="${esc(pt.cod)}" ${tieneSerie ? '' : 'disabled title="Este punto no registra este parámetro"'}>
+      <span class="dot"></span>
+      <span>${esc(pt.nom)}</span>
+      <span class="tag-freq">${pt.freq}</span>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('[data-perfil-punto]').forEach(btn => {
+    btn.addEventListener('click', ()=>{
+      if(btn.disabled) return;
+      const cod = btn.dataset.perfilPunto;
+      if(PERFIL_ESTADO.puntos.has(cod)) PERFIL_ESTADO.puntos.delete(cod);
+      else PERFIL_ESTADO.puntos.add(cod);
+      btn.classList.toggle('activo', PERFIL_ESTADO.puntos.has(cod));
+      perfilRenderizar();
+    });
+  });
+}
+
+function perfilCalcularPunto(pt){
+  const hist = historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || [];
+  let lecturas = [];
+  for(const e of hist){
+    if(!e || !e.f || !Array.isArray(e.v)) continue;
+    let ok = false;
+    if(PERFIL_ESTADO.modo === 'dia') ok = (e.f === PERFIL_ESTADO.dia);
+    else if(PERFIL_ESTADO.modo === 'mes') ok = e.f.startsWith(PERFIL_ESTADO.mes);
+    else if(PERFIL_ESTADO.modo === 'rango') ok = (e.f >= PERFIL_ESTADO.desde && e.f <= PERFIL_ESTADO.hasta);
+    if(ok){
+      for(const val of e.v){
+        if(typeof val === 'number' && Number.isFinite(val)) lecturas.push(val);
+      }
+    }
+  }
+  if(!lecturas.length) return { ...pt, valor: null, prom: null, min: null, max: null, n: 0 };
+  const sum = lecturas.reduce((a,b) => a + b, 0);
+  const prom = sum / lecturas.length;
+  const min = Math.min(...lecturas);
+  const max = Math.max(...lecturas);
+  const ult = lecturas[lecturas.length - 1];
+  const valor = PERFIL_ESTADO.agregacion === 'ult' ? ult
+    : PERFIL_ESTADO.agregacion === 'max' ? max
+    : PERFIL_ESTADO.agregacion === 'min' ? min : prom;
+  return { ...pt, valor, prom, min, max, ult, n: lecturas.length };
+}
+
+function perfilTextoPeriodo(){
+  const aggTxt = ({prom:'Promedio', ult:'Última lectura', max:'Máximo', min:'Mínimo'})[PERFIL_ESTADO.agregacion] || 'Promedio';
+  if(PERFIL_ESTADO.modo === 'dia' && PERFIL_ESTADO.dia){
+    const [y,m,d] = PERFIL_ESTADO.dia.split('-');
+    return `${aggTxt} del ${d}/${m}/${y}`;
+  }
+  if(PERFIL_ESTADO.modo === 'mes' && PERFIL_ESTADO.mes){
+    const [y,m] = PERFIL_ESTADO.mes.split('-');
+    return `${aggTxt} mensual (${m}/${y})`;
+  }
+  if(PERFIL_ESTADO.modo === 'rango'){
+    return `${aggTxt} del ${PERFIL_ESTADO.desde || '—'} al ${PERFIL_ESTADO.hasta || '—'}`;
+  }
+  return aggTxt;
+}
+
+function perfilRenderizar(){
+  const ep = ETIQUETAS_PARAM[PERFIL_ESTADO.param] || ETIQUETAS_PARAM.au;
+  const dec = ep.decimalesDatos ?? 3;
+  const suf = ep.unidad ? ' ' + ep.unidad : '';
+  const color = perfilColorParam(PERFIL_ESTADO.param);
+
+  const seleccionados = PERFIL_PUNTOS_CATALOGO.filter(pt =>
+    PERFIL_ESTADO.puntos.has(pt.cod) && (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0
+  );
+  const datos = seleccionados.map(perfilCalcularPunto);
+  const conValor = datos.filter(d => d.valor !== null);
+
+  const periodoTxt = perfilTextoPeriodo();
+  $('#perfil-grafico-titulo').textContent = `PERFIL DE ${ep.tituloBase}${ep.unidad ? ' (' + ep.unidad + ')' : ''}`;
+  $('#perfil-grafico-sub').textContent = `${periodoTxt} · ${conValor.length} de ${datos.length} puntos seleccionados con datos`;
+
+  // KPIs
+  const kpiEl = $('#perfil-kpis');
+  if(!conValor.length){
+    kpiEl.innerHTML = '';
+  } else {
+    const maxObj = conValor.reduce((a,b) => b.valor > a.valor ? b : a);
+    const minObj = conValor.reduce((a,b) => b.valor < a.valor ? b : a);
+    const promGral = conValor.reduce((a,b) => a + b.valor, 0) / conValor.length;
+    const primero = conValor[0];
+    const ultimo = conValor[conValor.length - 1];
+    let varTxt = '—', varSub = 'Seleccione al menos 2 puntos';
+    if(conValor.length >= 2 && primero.valor !== 0){
+      const pct = ((primero.valor - ultimo.valor) / primero.valor) * 100;
+      varTxt = `${pct >= 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
+      varSub = `${primero.corto} (${primero.valor.toFixed(dec)}) → ${ultimo.corto} (${ultimo.valor.toFixed(dec)})`;
+    }
+    kpiEl.innerHTML = `
+      <div class="perfil-kpi"><div class="k-lbl">Máximo del perfil</div><div class="k-val" style="color:${color}">${maxObj.valor.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${esc(maxObj.nom)} (${esc(maxObj.cod)})</div></div>
+      <div class="perfil-kpi"><div class="k-lbl">Mínimo del perfil</div><div class="k-val">${minObj.valor.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${esc(minObj.nom)} (${esc(minObj.cod)})</div></div>
+      <div class="perfil-kpi"><div class="k-lbl">Promedio del perfil</div><div class="k-val">${promGral.toFixed(dec)}${esc(suf)}</div><div class="k-sub">${conValor.length} punto${conValor.length===1?'':'s'} con lecturas</div></div>
+      <div class="perfil-kpi"><div class="k-lbl">${PERFIL_ESTADO.param === 'au' ? 'Adsorción / Caída' : 'Variación inicio → fin'}</div><div class="k-val">${varTxt}</div><div class="k-sub">${esc(varSub)}</div></div>
+    `;
+  }
+
+  // Gráfico SVG
+  const wrap = $('#perfil-svg-wrap');
+  if(!datos.length){
+    wrap.innerHTML = '<div class="perfil-vacio">Seleccione al menos un punto de muestreo para generar el gráfico de perfil.</div>';
+    $('#perfil-tabla-wrap').innerHTML = '';
+    return;
+  }
+  if(!conValor.length){
+    wrap.innerHTML = `<div class="perfil-vacio">No hay lecturas registradas para <strong>${esc(ep.tituloBase)}</strong> en <strong>${esc(periodoTxt)}</strong> para los puntos seleccionados. Pruebe cambiando la fecha o el período.</div>`;
+    $('#perfil-tabla-wrap').innerHTML = '';
+    return;
+  }
+
+  const W = Math.max(920, 140 + datos.length * 68);
+  const H = 440;
+  const mL = 72, mR = 32, mT = 48, mB = 88;
+  const plotW = W - mL - mR;
+  const plotH = H - mT - mB;
+
+  let yMin = Math.min(...conValor.map(d => d.valor));
+  let yMax = Math.max(...conValor.map(d => d.valor));
+  if(PERFIL_ESTADO.param === 'ph'){
+    yMin = Math.floor(Math.min(yMin, 9.0) * 2) / 2;
+    yMax = Math.ceil(Math.max(yMax, 12.0) * 2) / 2;
+  } else {
+    yMin = 0;
+    yMax = yMax > 0 ? yMax * 1.15 : 1;
+  }
+  if(yMax <= yMin) yMax = yMin + 1;
+
+  const px = i => datos.length === 1 ? mL + plotW / 2 : mL + (i / (datos.length - 1)) * plotW;
+  const py = v => mT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+  // Cuadrícula Y (6 divisiones)
+  const ticksY = 6;
+  let gridSvg = '';
+  for(let t = 0; t <= ticksY; t++){
+    const v = yMin + (t / ticksY) * (yMax - yMin);
+    const y = py(v);
+    gridSvg += `<line x1="${mL}" y1="${y.toFixed(1)}" x2="${W - mR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    gridSvg += `<text x="${mL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#475569">${v.toFixed(dec)}</text>`;
+  }
+
+  // Líneas de conexión (sólida entre puntos consecutivos con dato; punteada cuando salta puntos sin dato)
+  let segSvg = '';
+  const ptsConIdx = datos.map((d, i) => ({...d, i})).filter(d => d.valor !== null);
+  // Área bajo la curva continua entre puntos con dato
+  if(ptsConIdx.length >= 2){
+    const dArea = ptsConIdx.map((p, k) => `${k === 0 ? 'M' : 'L'}${px(p.i).toFixed(1)},${py(p.valor).toFixed(1)}`).join(' ')
+      + ` L${px(ptsConIdx[ptsConIdx.length-1].i).toFixed(1)},${(mT + plotH).toFixed(1)}`
+      + ` L${px(ptsConIdx[0].i).toFixed(1)},${(mT + plotH).toFixed(1)} Z`;
+    segSvg += `<path d="${dArea}" fill="url(#perfilGrad)" opacity="0.22"/>`;
+  }
+  for(let k = 0; k < ptsConIdx.length - 1; k++){
+    const a = ptsConIdx[k], b = ptsConIdx[k + 1];
+    const salto = (b.i - a.i) > 1;
+    segSvg += `<line x1="${px(a.i).toFixed(1)}" y1="${py(a.valor).toFixed(1)}" x2="${px(b.i).toFixed(1)}" y2="${py(b.valor).toFixed(1)}" stroke="${color}" stroke-width="${salto ? '2.2' : '3'}" ${salto ? 'stroke-dasharray="6,5" opacity="0.7"' : ''}/>`;
+  }
+
+  // Nodos, etiquetas y eje X
+  let nodesSvg = '';
+  let xAxisSvg = '';
+  const rotarX = datos.length > 10;
+  datos.forEach((d, i) => {
+    const x = px(i);
+    // Línea guía vertical tenue
+    xAxisSvg += `<line x1="${x.toFixed(1)}" y1="${mT}" x2="${x.toFixed(1)}" y2="${(mT + plotH).toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+    if(rotarX){
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 16).toFixed(1)}" transform="rotate(-32 ${x.toFixed(1)} ${(mT + plotH + 16).toFixed(1)})" text-anchor="end" font-size="11.5" font-weight="700" fill="${d.valor === null ? '#94a3b8' : '#1e293b'}">${esc(d.corto)}</text>`;
+    } else {
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH + 22).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${d.valor === null ? '#94a3b8' : '#1e293b'}">${esc(d.corto)}</text>`;
+    }
+
+    if(d.valor !== null){
+      const y = py(d.valor);
+      const yLbl = Math.max(mT + 14, y - 12);
+      nodesSvg += `<g>
+        <title>${esc(d.nom)} (${esc(d.cod)}): ${d.valor.toFixed(dec)}${esc(suf)} · n=${d.n} (mín ${d.min.toFixed(dec)}, máx ${d.max.toFixed(dec)})</title>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff" stroke="${color}" stroke-width="3"/>
+        <text x="${x.toFixed(1)}" y="${yLbl.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${d.valor.toFixed(dec)}</text>
+      </g>`;
+    } else {
+      nodesSvg += `<text x="${x.toFixed(1)}" y="${(mT + plotH - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-style="italic" fill="#94a3b8">s/d</text>`;
+    }
+  });
+
+  const tituloSvg = `PERFIL DE ${ep.tituloBase}${ep.unidad ? ' (' + ep.unidad + ')' : ''} — ${periodoTxt}`;
+  wrap.innerHTML = `<svg id="svg-perfil-pulpas" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <defs>
+      <linearGradient id="perfilGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="#ffffff"/>
+    <text x="${W / 2}" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#14284b">${esc(tituloSvg)}</text>
+    <text x="18" y="${mT + plotH / 2}" transform="rotate(-90 18 ${mT + plotH / 2})" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${esc(ep.etiquetaEje)}</text>
+    ${xAxisSvg}
+    ${gridSvg}
+    <line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="${mL}" y1="${mT + plotH}" x2="${W - mR}" y2="${mT + plotH}" stroke="#64748b" stroke-width="1.5"/>
+    ${segSvg}
+    ${nodesSvg}
+  </svg>`;
+
+  // Tabla numérica
+  $('#perfil-tabla-wrap').innerHTML = `<table class="perfil-tabla">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Punto de Muestreo</th>
+        <th>Código</th>
+        <th>Frecuencia</th>
+        <th class="num">Valor Graficado${ep.unidad ? ' (' + esc(ep.unidad) + ')' : ''}</th>
+        <th class="num">Promedio</th>
+        <th class="num">Mínimo</th>
+        <th class="num">Máximo</th>
+        <th class="num">Lecturas</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${datos.map((d, idx) => `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${esc(d.nom)}</strong></td>
+        <td>${esc(d.cod)}</td>
+        <td>${d.freq}</td>
+        <td class="num"><strong>${d.valor !== null ? d.valor.toFixed(dec) : 's/d'}</strong></td>
+        <td class="num">${d.prom !== null ? d.prom.toFixed(dec) : '—'}</td>
+        <td class="num">${d.min !== null ? d.min.toFixed(dec) : '—'}</td>
+        <td class="num">${d.max !== null ? d.max.toFixed(dec) : '—'}</td>
+        <td class="num">${d.n}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function descargarPerfilPulpasPng(){
+  const svg = $('#svg-perfil-pulpas');
+  if(!svg){ avisar('No hay gráfico disponible para descargar.'); return; }
+  const vb = (svg.getAttribute('viewBox') || '0 0 1100 440').trim().split(/\s+/).map(Number);
+  const svgW = vb[2] || 1100, svgH = vb[3] || 440;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', String(svgW));
+  clone.setAttribute('height', String(svgH));
+  const svgStr = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = ()=>{
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = svgW * scale;
+    canvas.height = svgH * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, svgW, svgH);
+    ctx.drawImage(img, 0, 0, svgW, svgH);
+    const a = document.createElement('a');
+    const sufFecha = PERFIL_ESTADO.modo === 'dia' ? PERFIL_ESTADO.dia : (PERFIL_ESTADO.modo === 'mes' ? PERFIL_ESTADO.mes : `${PERFIL_ESTADO.desde}_${PERFIL_ESTADO.hasta}`);
+    a.download = `PERFIL_${PERFIL_ESTADO.param.toUpperCase()}_${sufFecha || 'REVEMIN'}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+}
+
+async function abrirPerfilPulpas(){
+  await cargarRegistrosPuntuales();
+  if(!PERFIL_ESTADO.iniciado){
+    PERFIL_ESTADO.iniciado = true;
+    $('#perfil-modo-periodo').addEventListener('change', ev => {
+      PERFIL_ESTADO.modo = ev.target.value;
+      perfilSincronizarSelectoresFecha();
+      perfilRenderizar();
+    });
+    $('#perfil-select-dia').addEventListener('change', ev => {
+      PERFIL_ESTADO.dia = ev.target.value;
+      perfilRenderizar();
+    });
+    $('#perfil-dia-prev').addEventListener('click', ()=>{
+      const idx = PERFIL_ESTADO.fechasDisponibles.indexOf(PERFIL_ESTADO.dia);
+      if(idx > 0){
+        PERFIL_ESTADO.dia = PERFIL_ESTADO.fechasDisponibles[idx - 1];
+        $('#perfil-select-dia').value = PERFIL_ESTADO.dia;
+        perfilRenderizar();
+      }
+    });
+    $('#perfil-dia-next').addEventListener('click', ()=>{
+      const idx = PERFIL_ESTADO.fechasDisponibles.indexOf(PERFIL_ESTADO.dia);
+      if(idx >= 0 && idx < PERFIL_ESTADO.fechasDisponibles.length - 1){
+        PERFIL_ESTADO.dia = PERFIL_ESTADO.fechasDisponibles[idx + 1];
+        $('#perfil-select-dia').value = PERFIL_ESTADO.dia;
+        perfilRenderizar();
+      }
+    });
+    $('#perfil-select-mes').addEventListener('change', ev => {
+      PERFIL_ESTADO.mes = ev.target.value;
+      perfilRenderizar();
+    });
+    $('#perfil-fecha-desde').addEventListener('change', ev => {
+      PERFIL_ESTADO.desde = ev.target.value;
+      perfilRenderizar();
+    });
+    $('#perfil-fecha-hasta').addEventListener('change', ev => {
+      PERFIL_ESTADO.hasta = ev.target.value;
+      perfilRenderizar();
+    });
+    $('#perfil-agregacion').addEventListener('change', ev => {
+      PERFIL_ESTADO.agregacion = ev.target.value;
+      perfilRenderizar();
+    });
+    document.querySelectorAll('[data-perfil-preset]').forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        const preset = PERFIL_PRESETS[btn.dataset.perfilPreset] || [];
+        PERFIL_ESTADO.puntos = new Set(preset);
+        perfilPintarControles();
+        perfilRenderizar();
+      });
+    });
+    $('#btn-descargar-perfil-png').addEventListener('click', descargarPerfilPulpasPng);
+  }
+  perfilSincronizarSelectoresFecha();
+  perfilPintarControles();
+  perfilRenderizar();
+}
 
 /* ---------- conteos ---------- */
 async function actualizarConteos(){
