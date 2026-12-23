@@ -795,31 +795,24 @@
   .perfil-btn-sec.activo{background:#1e3a6e; color:#fff; border-color:#1e3a6e}
   .perfil-popover{
     position:absolute; top:calc(100% + 6px); left:20px; z-index:40;
-    background:#fff; border:1.5px solid #94a3b8; border-radius:12px; padding:14px 16px;
-    box-shadow:0 14px 32px rgba(15,23,42,.18); max-width:720px; width:calc(100% - 40px);
+    background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px;
+    box-shadow:0 12px 28px rgba(15,23,42,.15); max-width:460px; width:calc(100% - 40px);
   }
   .perfil-popover[hidden]{display:none}
-  .perfil-pop-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0}
-  .perfil-pop-presets{display:flex; flex-wrap:wrap; gap:5px}
-  .perfil-preset-btn{
-    border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:999px;
-    padding:3px 10px; font-size:11.5px; font-weight:700; cursor:pointer;
-  }
-  .perfil-preset-btn:hover{background:#eff6ff; border-color:#2E75B6; color:#1e3a6e}
-  .perfil-pop-grupos{display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px}
-  .perfil-grupo-titulo{
-    font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.04em;
-    margin-bottom:5px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;
-  }
-  .perfil-grupo-titulo span.accion{color:#2563eb; font-size:10.5px; text-transform:none}
-  .perfil-grupo-chips{display:flex; flex-wrap:wrap; gap:4px}
+  .perfil-pop-chips{display:flex; flex-wrap:wrap; gap:6px}
   .perfil-chip{
-    padding:4px 8px; border-radius:6px; font-size:12px; font-weight:600;
-    border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; transition:all .12s;
+    padding:5px 10px; border-radius:7px; font-size:12.5px; font-weight:600;
+    border:1px solid #d5dde8; background:#fff; color:#334155; cursor:pointer; transition:all .12s;
   }
-  .perfil-chip:hover:not(:disabled){border-color:#2E75B6; background:#f0f7ff}
+  .perfil-chip:hover{border-color:#2E75B6; background:#f0f7ff}
   .perfil-chip.activo{background:#1D5FA7; border-color:#1D5FA7; color:#fff}
-  .perfil-chip:disabled{opacity:.35; cursor:not-allowed; background:#f1f5f9}
+  .perfil-pop-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:11px; padding-top:9px; border-top:1px solid #f1f5f9;
+  }
+  .perfil-pop-links{display:flex; gap:12px}
+  .perfil-pop-link{background:none; border:none; padding:0; font-size:12px; font-weight:700; color:#64748b; cursor:pointer}
+  .perfil-pop-link:hover{color:#1e3a6e}
   .zona-perfil-pulpas{flex:1; overflow:auto; padding:18px 20px 40px; background:#f4f6fa; display:flex; flex-direction:column; gap:16px}
   .perfil-stage{display:grid; grid-template-columns:1fr 250px; gap:16px; align-items:start}
   .perfil-chart-card{background:#fff; border:1px solid #dce3ee; border-radius:12px; padding:14px 16px; box-shadow:0 1px 4px rgba(15,23,42,.05)}
@@ -1133,19 +1126,16 @@
       </button>
     </div>
 
-    <!-- Popover desplegable de puntos por etapa -->
+    <!-- Popover minimalista de puntos -->
     <div class="perfil-popover" id="perfil-popover" hidden>
-      <div class="perfil-pop-head">
-        <div class="perfil-pop-presets">
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="circuito">Circuito Completo (Hidro → Cola CIP)</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="puntuales">Puntuales 2h</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="pulpas">Pulpas 12h</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="todos">Todos</button>
-          <button type="button" class="perfil-preset-btn" data-perfil-preset="limpiar">Limpiar</button>
+      <div class="perfil-pop-chips" id="perfil-pop-grupos"></div>
+      <div class="perfil-pop-foot">
+        <div class="perfil-pop-links">
+          <button type="button" class="perfil-pop-link" data-perfil-preset="todos">Todos</button>
+          <button type="button" class="perfil-pop-link" data-perfil-preset="limpiar">Limpiar</button>
         </div>
         <button type="button" class="perfil-btn-sec activo" id="perfil-pop-cerrar" style="padding:4px 12px; font-size:12px">Listo</button>
       </div>
-      <div class="perfil-pop-grupos" id="perfil-pop-grupos"></div>
     </div>
   </div>
 
@@ -8189,39 +8179,16 @@ function perfilSincronizarSelectores(){
 function perfilPintarPopover(){
   const color = perfilColorParam(PERFIL_ESTADO.param);
   const cont = $('#perfil-pop-grupos');
-  cont.innerHTML = PERFIL_GRUPOS.map(g => {
-    const pts = PERFIL_PUNTOS_CATALOGO.filter(p => p.grupo === g);
-    const disp = pts.filter(p => (historicoCombinadoPunto(p.cod, PERFIL_ESTADO.param) || []).length > 0);
-    const todos = disp.length > 0 && disp.every(p => PERFIL_ESTADO.puntos.has(p.cod));
-    return `<div>
-      <div class="perfil-grupo-titulo" data-perfil-grupo="${esc(g)}">
-        <span>${esc(g)}</span>
-        <span class="accion">${todos ? 'Quitar' : 'Todos'}</span>
-      </div>
-      <div class="perfil-grupo-chips">
-        ${pts.map(pt => {
-          const tiene = (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0;
-          const on = tiene && PERFIL_ESTADO.puntos.has(pt.cod);
-          return `<button type="button" class="perfil-chip${on ? ' activo' : ''}" style="${on ? `background:${color};border-color:${color};` : ''}" data-perfil-punto="${esc(pt.cod)}" ${tiene ? '' : 'disabled title="Sin datos para este parámetro"'}>${esc(pt.corto)}</button>`;
-        }).join('')}
-      </div>
-    </div>`;
+  const disponibles = PERFIL_PUNTOS_CATALOGO.filter(pt =>
+    (historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || []).length > 0
+  );
+  cont.innerHTML = disponibles.map(pt => {
+    const on = PERFIL_ESTADO.puntos.has(pt.cod);
+    return `<button type="button" class="perfil-chip${on ? ' activo' : ''}" style="${on ? `background:${color};border-color:${color};` : ''}" data-perfil-punto="${esc(pt.cod)}">${esc(pt.corto)}</button>`;
   }).join('');
-
-  cont.querySelectorAll('[data-perfil-grupo]').forEach(el => {
-    el.addEventListener('click', ()=>{
-      const g = el.dataset.perfilGrupo;
-      const disp = PERFIL_PUNTOS_CATALOGO.filter(p => p.grupo === g && (historicoCombinadoPunto(p.cod, PERFIL_ESTADO.param) || []).length > 0);
-      const todos = disp.length > 0 && disp.every(p => PERFIL_ESTADO.puntos.has(p.cod));
-      disp.forEach(p => todos ? PERFIL_ESTADO.puntos.delete(p.cod) : PERFIL_ESTADO.puntos.add(p.cod));
-      perfilPintarPopover();
-      perfilRenderizar();
-    });
-  });
 
   cont.querySelectorAll('[data-perfil-punto]').forEach(btn => {
     btn.addEventListener('click', ()=>{
-      if(btn.disabled) return;
       const cod = btn.dataset.perfilPunto;
       if(PERFIL_ESTADO.puntos.has(cod)) PERFIL_ESTADO.puntos.delete(cod);
       else PERFIL_ESTADO.puntos.add(cod);
