@@ -818,12 +818,41 @@
   .perfil-chart-card{background:#fff; border:1px solid #dce3ee; border-radius:12px; padding:14px 16px; box-shadow:0 1px 4px rgba(15,23,42,.05)}
   .perfil-svg-wrap{width:100%; overflow-x:auto}
   .perfil-svg-wrap svg{display:block; width:100%; min-width:640px; height:auto}
-  .perfil-resumen-card{background:#fff; border:1.5px solid #1e3a6e; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,.06)}
-  .perfil-resumen-head{background:#1e3a6e; color:#fff; padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:.05em}
+  .perfil-resumen-card{background:#fff; border:1.5px solid #1e3a6e; border-radius:12px; overflow:visible; box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .perfil-resumen-head{background:#1e3a6e; color:#fff; padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:.05em; border-radius:10px 10px 0 0}
   .perfil-resumen-body{padding:12px 14px; display:flex; flex-direction:column; gap:11px}
-  .perfil-res-item{border-bottom:1px solid #f1f5f9; padding-bottom:9px}
+  .perfil-res-item{border-bottom:1px solid #f1f5f9; padding-bottom:9px; position:relative}
   .perfil-res-item:last-child{border-bottom:none; padding-bottom:0}
-  .perfil-res-lbl{font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.04em}
+  .perfil-res-lbl{font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.04em; display:flex; align-items:center; gap:6px}
+  .perfil-info-wrap{position:relative; display:inline-flex; align-items:center}
+  .perfil-info-btn{
+    width:16px; height:16px; border-radius:50%; border:1.2px solid #94a3b8; background:#f8fafc;
+    color:#475569; font-size:10.5px; font-weight:800; font-style:italic; font-family:Georgia, serif;
+    display:inline-flex; align-items:center; justify-content:center; cursor:help; padding:0; line-height:1;
+    transition:all .14s;
+  }
+  .perfil-info-btn:hover, .perfil-info-wrap:focus-within .perfil-info-btn{background:#1e3a6e; border-color:#1e3a6e; color:#fff}
+  .perfil-info-tip{
+    position:absolute; right:0; bottom:calc(100% + 10px); width:360px; max-width:min(360px, 86vw);
+    background:#ffffff; color:#1e293b; border:1px solid #cbd5e1; border-radius:10px;
+    padding:12px 14px; box-shadow:0 12px 30px rgba(15,23,42,.2); z-index:60;
+    font-size:11.5px; line-height:1.45; text-transform:none; letter-spacing:0; font-weight:400;
+    opacity:0; visibility:hidden; pointer-events:none; transform:translateY(4px);
+    transition:opacity .16s ease, transform .16s ease, visibility .16s;
+  }
+  .perfil-info-wrap:hover .perfil-info-tip,
+  .perfil-info-wrap:focus-within .perfil-info-tip{opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0)}
+  .perfil-info-eq{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin:10px 0; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;
+    font-family:Cambria, Georgia, serif; font-size:12.5px; color:#0f172a;
+  }
+  .perfil-info-frac{display:inline-flex; flex-direction:column; align-items:center; line-height:1.2}
+  .perfil-info-frac .num{border-bottom:1.2px solid #0f172a; padding:0 4px 2px}
+  .perfil-info-frac .den{padding:2px 4px 0}
+  .perfil-info-tip ul{margin:4px 0 6px 16px; padding:0}
+  .perfil-info-tip li{margin-bottom:3px}
+  .perfil-info-refs{margin-top:8px; padding-top:6px; border-top:1px solid #e2e8f0; font-size:10.5px; color:#64748b}
   .perfil-res-val{font-size:19px; font-weight:800; color:#0f172a; margin-top:2px; font-variant-numeric:tabular-nums}
   .perfil-res-sub{font-size:11.5px; color:#475569; margin-top:2px}
   .perfil-tabla-card{background:#fff; border:1px solid #dce3ee; border-radius:12px; padding:14px 16px}
@@ -8331,15 +8360,42 @@ function perfilRenderizar(){
       }
       varSub = `${primero.corto} → ${ultimo.corto}`;
     }
+    const infoAdsHtml = (PERFIL_ESTADO.param === 'au' && varLbl === 'EFICIENCIA DE ADSORCIÓN') ? `
+      <span class="perfil-info-wrap">
+        <button type="button" class="perfil-info-btn" aria-label="Base de cálculo y referencia bibliográfica">i</button>
+        <div class="perfil-info-tip" role="tooltip">
+          <div style="font-style:italic; color:#334155;">
+            "La eficiencia de adsorción de oro en fase líquida a lo largo del circuito de carbón activado se determinó mediante el balance porcentual de concentraciones de oro en solución entre la corriente de alimentación y la corriente de descarga (Ec. 1), siguiendo la metodología estándar de evaluación de circuitos CIP/CIL descrita en la literatura especializada en hidrometalurgia del oro (Marsden &amp; House, 2006; Adams, 2016)."
+          </div>
+          <div class="perfil-info-eq">
+            <span><i>&eta;</i><sub>ads</sub> (%) =</span>
+            <span class="perfil-info-frac">
+              <span class="num">[Au]<sub>entrada</sub> &minus; [Au]<sub>salida</sub></span>
+              <span class="den">[Au]<sub>entrada</sub></span>
+            </span>
+            <span>&times; 100</span>
+            <span style="margin-left:auto; color:#64748b; font-size:11px">(1)</span>
+          </div>
+          <div style="font-weight:700; color:#334155;">donde:</div>
+          <ul>
+            <li><strong>[Au]<sub>entrada</sub></strong>: concentración de oro disuelto en la solución de alimentación al tramo evaluado (mg/L).</li>
+            <li><strong>[Au]<sub>salida</sub></strong>: concentración de oro disuelto en la solución efluente/cola al final del tramo evaluado (mg/L).</li>
+          </ul>
+          <div class="perfil-info-refs">
+            Marsden, J. O., &amp; House, C. I. (2006). <em>The Chemistry of Gold Extraction</em> (2nd ed.). SME.<br>
+            Adams, M. D. (Ed.). (2016). <em>Gold Ore Processing</em> (2nd ed.). Elsevier.
+          </div>
+        </div>
+      </span>` : '';
     const items = [
       { lbl:'MÁXIMO', val:`${maxObj.valor.toFixed(dec)}${suf}`, sub:maxObj.nom, col:color },
       { lbl:'MÍNIMO', val:`${minObj.valor.toFixed(dec)}${suf}`, sub:minObj.nom, col:'#0f172a' },
       { lbl:'PROMEDIO', val:`${promGral.toFixed(dec)}${suf}`, sub:`${conValor.length} punto${conValor.length===1?'':'s'} con datos`, col:'#0f172a' },
-      { lbl:varLbl, val:varTxt, sub:varSub, col:varCol },
+      { lbl:varLbl, val:varTxt, sub:varSub, col:varCol, extra:infoAdsHtml },
     ];
     PERFIL_ESTADO.ultimoResumen = items;
     resBody.innerHTML = items.map(it => `<div class="perfil-res-item">
-      <div class="perfil-res-lbl">${esc(it.lbl)}</div>
+      <div class="perfil-res-lbl"><span>${esc(it.lbl)}</span>${it.extra || ''}</div>
       <div class="perfil-res-val" style="color:${it.col}">${esc(it.val)}</div>
       <div class="perfil-res-sub">${esc(it.sub)}</div>
     </div>`).join('');
