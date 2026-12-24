@@ -1085,6 +1085,7 @@
     <div class="perfil-toolbar-izq">
       <select class="perfil-sel-param" id="perfil-select-param" aria-label="Parámetro"></select>
       <select class="perfil-sel" id="perfil-modo-periodo" aria-label="Modo de período">
+        <option value="hora">Hora</option>
         <option value="dia">Día</option>
         <option value="mes">Mes</option>
         <option value="rango">Rango</option>
@@ -1093,6 +1094,9 @@
         <button type="button" class="perfil-nav-dia" id="perfil-dia-prev" title="Día anterior">&#9664;</button>
         <select class="perfil-sel" id="perfil-select-dia" aria-label="Fecha"></select>
         <button type="button" class="perfil-nav-dia" id="perfil-dia-next" title="Día siguiente">&#9654;</button>
+      </span>
+      <span id="perfil-ctrl-hora" style="display:none; align-items:center; gap:4px">
+        <select class="perfil-sel" id="perfil-select-hora" aria-label="Hora"></select>
       </span>
       <span id="perfil-ctrl-mes" style="display:none">
         <select class="perfil-sel" id="perfil-select-mes" aria-label="Mes"></select>
@@ -8090,6 +8094,7 @@ const PERFIL_ESTADO = {
   modo: 'dia',
   agregacion: 'prom',
   dia: '',
+  hora: '10:00',
   mes: '',
   desde: '',
   hasta: '',
@@ -8166,14 +8171,21 @@ function perfilSincronizarSelectores(){
   }).join('');
   selMes.value = PERFIL_ESTADO.mes;
 
+  const selHora = $('#perfil-select-hora');
+  selHora.innerHTML = HORAS.map(h => `<option value="${h}">${h}</option>`).join('');
+  if(!HORAS.includes(PERFIL_ESTADO.hora)) PERFIL_ESTADO.hora = '10:00';
+  selHora.value = PERFIL_ESTADO.hora;
+
   $('#perfil-fecha-desde').value = PERFIL_ESTADO.desde;
   $('#perfil-fecha-hasta').value = PERFIL_ESTADO.hasta;
   $('#perfil-modo-periodo').value = PERFIL_ESTADO.modo;
   $('#perfil-agregacion').value = PERFIL_ESTADO.agregacion;
 
-  $('#perfil-ctrl-dia').style.display = PERFIL_ESTADO.modo === 'dia' ? 'inline-flex' : 'none';
+  $('#perfil-ctrl-dia').style.display = (PERFIL_ESTADO.modo === 'dia' || PERFIL_ESTADO.modo === 'hora') ? 'inline-flex' : 'none';
+  $('#perfil-ctrl-hora').style.display = PERFIL_ESTADO.modo === 'hora' ? 'inline-flex' : 'none';
   $('#perfil-ctrl-mes').style.display = PERFIL_ESTADO.modo === 'mes' ? 'inline-flex' : 'none';
   $('#perfil-ctrl-rango').style.display = PERFIL_ESTADO.modo === 'rango' ? 'inline-flex' : 'none';
+  $('#perfil-agregacion').style.display = PERFIL_ESTADO.modo === 'hora' ? 'none' : '';
 }
 
 function perfilPintarPopover(){
@@ -8204,8 +8216,31 @@ function perfilSetPopover(abierto){
   $('#perfil-btn-puntos-ico').innerHTML = abierto ? '&#9652;' : '&#9662;';
 }
 
+function perfilEtiquetasHoraDia(pt, e){
+  if(e.h && e.h.length === e.v.length){
+    return e.h.map(x => String(x || '').trim().padStart(5, '0'));
+  }
+  if(pt.freq === '12h') return ['10:00', '22:00'].slice(0, e.v.length);
+  const esCada4h = PERFIL_ESTADO.param === 'as' || pt.cod === 'R-067' || pt.cod === 'R-070';
+  if(e.v.length === 12) return HORAS;
+  if(e.v.length === 6) return HORAS_SOLIDO;
+  if(esCada4h && e.v.length <= 6) return HORAS_SOLIDO.slice(0, e.v.length);
+  return HORAS.slice(0, e.v.length);
+}
+
 function perfilCalcularPunto(pt){
   const hist = historicoCombinadoPunto(pt.cod, PERFIL_ESTADO.param) || [];
+  if(PERFIL_ESTADO.modo === 'hora'){
+    const e = hist.find(x => x && x.f === PERFIL_ESTADO.dia && Array.isArray(x.v) && x.v.length);
+    if(!e) return { ...pt, valor: null, prom: null, min: null, max: null, n: 0 };
+    const labels = perfilEtiquetasHoraDia(pt, e);
+    const idx = labels.indexOf(PERFIL_ESTADO.hora);
+    const val = idx >= 0 ? e.v[idx] : null;
+    if(typeof val !== 'number' || !Number.isFinite(val)){
+      return { ...pt, valor: null, prom: null, min: null, max: null, n: 0 };
+    }
+    return { ...pt, valor: val, prom: val, min: val, max: val, ult: val, n: 1 };
+  }
   const lecturas = [];
   for(const e of hist){
     if(!e || !e.f || !Array.isArray(e.v)) continue;
@@ -8235,6 +8270,10 @@ function perfilTextoAgregacion(){
 }
 
 function perfilTextoPeriodo(){
+  if(PERFIL_ESTADO.modo === 'hora' && PERFIL_ESTADO.dia){
+    const [y,m,d] = PERFIL_ESTADO.dia.split('-');
+    return `${d}/${m}/${y} · ${PERFIL_ESTADO.hora}`;
+  }
   if(PERFIL_ESTADO.modo === 'dia' && PERFIL_ESTADO.dia){
     const [y,m,d] = PERFIL_ESTADO.dia.split('-');
     return `${d}/${m}/${y}`;
@@ -8394,7 +8433,7 @@ function perfilRenderizar(){
     <text x="${W / 2}" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">${esc(periodoTxt)}</text>
     <text x="15" y="${yAxisMid}" transform="rotate(-90 15 ${yAxisMid})" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
       <tspan x="15" dy="0">${esc(ep.etiquetaEje)}</tspan>
-      <tspan x="15" dy="14" font-size="10.5" font-weight="600">${esc(aggTxt)}</tspan>
+      ${PERFIL_ESTADO.modo === 'hora' ? '' : `<tspan x="15" dy="14" font-size="10.5" font-weight="600">${esc(aggTxt)}</tspan>`}
     </text>
     ${gridSvg}
     <line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + plotH}" stroke="#94a3b8" stroke-width="1.2"/>
@@ -8483,7 +8522,9 @@ function descargarPerfilPulpasPng(){
       });
     }
     const a = document.createElement('a');
-    const sufFecha = PERFIL_ESTADO.modo === 'dia' ? PERFIL_ESTADO.dia : (PERFIL_ESTADO.modo === 'mes' ? PERFIL_ESTADO.mes : `${PERFIL_ESTADO.desde}_${PERFIL_ESTADO.hasta}`);
+    const sufFecha = PERFIL_ESTADO.modo === 'hora' ? `${PERFIL_ESTADO.dia}_${PERFIL_ESTADO.hora.replace(':','h')}`
+      : (PERFIL_ESTADO.modo === 'dia' ? PERFIL_ESTADO.dia
+      : (PERFIL_ESTADO.modo === 'mes' ? PERFIL_ESTADO.mes : `${PERFIL_ESTADO.desde}_${PERFIL_ESTADO.hasta}`));
     a.download = `PERFIL_${PERFIL_ESTADO.param.toUpperCase()}_${sufFecha || 'REVEMIN'}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
@@ -8508,6 +8549,10 @@ async function abrirPerfilPulpas(){
     });
     $('#perfil-select-dia').addEventListener('change', ev => {
       PERFIL_ESTADO.dia = ev.target.value;
+      perfilRenderizar();
+    });
+    $('#perfil-select-hora').addEventListener('change', ev => {
+      PERFIL_ESTADO.hora = ev.target.value;
       perfilRenderizar();
     });
     $('#perfil-dia-prev').addEventListener('click', ()=>{
