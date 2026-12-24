@@ -8316,16 +8316,26 @@ function perfilRenderizar(){
     const primero = conValor[0];
     const ultimo = conValor[conValor.length - 1];
     let varTxt = '—', varSub = 'Seleccione al menos 2 puntos';
+    let varLbl = PERFIL_ESTADO.param === 'au' ? 'EFICIENCIA DE ADSORCIÓN' : 'VARIACIÓN INICIO → FIN';
+    let varCol = '#15803d';
     if(conValor.length >= 2 && primero.valor !== 0){
       const pct = ((primero.valor - ultimo.valor) / primero.valor) * 100;
-      varTxt = `${pct >= 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
+      if(PERFIL_ESTADO.param === 'au' && pct >= 0){
+        varTxt = `${pct.toFixed(1)}%`;
+        varLbl = 'EFICIENCIA DE ADSORCIÓN';
+        varCol = '#15803d';
+      } else {
+        varTxt = `${pct >= 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
+        varLbl = 'VARIACIÓN INICIO → FIN';
+        varCol = PERFIL_ESTADO.param === 'au' ? '#1D5FA7' : '#15803d';
+      }
       varSub = `${primero.corto} → ${ultimo.corto}`;
     }
     const items = [
       { lbl:'MÁXIMO', val:`${maxObj.valor.toFixed(dec)}${suf}`, sub:maxObj.nom, col:color },
       { lbl:'MÍNIMO', val:`${minObj.valor.toFixed(dec)}${suf}`, sub:minObj.nom, col:'#0f172a' },
       { lbl:'PROMEDIO', val:`${promGral.toFixed(dec)}${suf}`, sub:`${conValor.length} punto${conValor.length===1?'':'s'} con datos`, col:'#0f172a' },
-      { lbl:PERFIL_ESTADO.param === 'au' ? 'ADSORCIÓN / CAÍDA' : 'VARIACIÓN INICIO → FIN', val:varTxt, sub:varSub, col:'#15803d' },
+      { lbl:varLbl, val:varTxt, sub:varSub, col:varCol },
     ];
     PERFIL_ESTADO.ultimoResumen = items;
     resBody.innerHTML = items.map(it => `<div class="perfil-res-item">
