@@ -8311,7 +8311,7 @@ function perfilRenderizar(){
 
   const W = Math.max(820, 160 + datos.length * 56);
   const H = 412;
-  const mL = 74, mR = 28, mT = 60, mB = 76;
+  const mL = 80, mR = 28, mT = 60, mB = 76;
   const padX = 24;
   const plotW = W - mL - mR;
   const plotH = H - mT - mB;
@@ -8380,7 +8380,8 @@ function perfilRenderizar(){
   });
 
   const tituloSvg = `PERFIL DE ${ep.tituloBase}`;
-  const ejeYTxt = `${ep.etiquetaEje} (${perfilTextoAgregacion()})`;
+  const aggTxt = perfilTextoAgregacion();
+  const yAxisMid = mT + plotH / 2;
   wrap.innerHTML = `<svg id="svg-perfil-pulpas" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
     <defs>
       <linearGradient id="perfilGrad" x1="0" y1="0" x2="0" y2="1">
@@ -8391,7 +8392,10 @@ function perfilRenderizar(){
     <rect width="${W}" height="${H}" fill="#ffffff"/>
     <text x="${W / 2}" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#14284b">${esc(tituloSvg)}</text>
     <text x="${W / 2}" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">${esc(periodoTxt)}</text>
-    <text x="18" y="${mT + plotH / 2}" transform="rotate(-90 18 ${mT + plotH / 2})" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ejeYTxt)}</text>
+    <text x="15" y="${yAxisMid}" transform="rotate(-90 15 ${yAxisMid})" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
+      <tspan x="15" dy="0">${esc(ep.etiquetaEje)}</tspan>
+      <tspan x="15" dy="14" font-size="10.5" font-weight="600">(${esc(aggTxt)})</tspan>
+    </text>
     ${gridSvg}
     <line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + plotH}" stroke="#94a3b8" stroke-width="1.2"/>
     <line x1="${mL}" y1="${mT + plotH}" x2="${W - mR}" y2="${mT + plotH}" stroke="#94a3b8" stroke-width="1.2"/>
