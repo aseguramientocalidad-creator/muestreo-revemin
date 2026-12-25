@@ -575,6 +575,22 @@
   /* botones de sugerencia de pila (Skip / Rampa / Rampa Mezcla P- / Skip Mezcla P- / Mezcla P-):
      van todos en UNA sola fila, sin salto de línea ni ensanchar la fila */
   .mini.sugerir-pila, .mini.sugerir-pila-patio{white-space:nowrap; padding:4px 6px; font-size:10px}
+  /* cajetín de Pila con lista desplegable integrada (Patio) */
+  .pila-combo{position:relative; display:flex; align-items:center}
+  .pila-combo input{width:100%; padding-right:34px}
+  .pila-combo-btn{position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    width:26px; height:26px; border:none; border-radius:4px; background:transparent;
+    color:var(--azul-oscuro,#1a4d7a); font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0}
+  .pila-combo-btn:hover{background:#e6f0fa}
+  .pila-combo-menu{position:absolute; top:calc(100% + 3px); left:0; right:0; z-index:50;
+    background:#fff; border:1px solid #b8cde4; border-radius:6px;
+    box-shadow:0 8px 20px rgba(0,0,0,.15); display:none; flex-direction:column;
+    max-height:220px; overflow-y:auto; padding:4px 0}
+  .pila-combo.abierto .pila-combo-menu{display:flex}
+  .pila-combo-opt{background:transparent; border:none; text-align:left; padding:7px 10px;
+    font-size:13px; color:#111; cursor:pointer; font-family:inherit; width:100%}
+  .pila-combo-opt:hover{background:#e6f0fa; color:var(--azul-oscuro,#1a4d7a); font-weight:600}
   /* "Eliminar": ovalado, en rojo claro con el texto "Eliminar" también en rojo (mismo botón en
      Stock y en las tablas de TENORES) */
   .mini.borrar{display:inline-block; border:1px solid rgba(0,0,0,.28); border-radius:14px;
@@ -5152,11 +5168,15 @@ function formularioPatio(indice, base){
   $('#form-cuerpo').innerHTML = `
     <div class="rejilla">
       <div class="campo"><label>Fecha de ingreso *</label><input type="date" name="fecha" value="${esc(g.fecha)}" min="2000-01-01" max="2099-12-31" required></div>
-      <div class="campo"><label>Pila *</label><input type="text" name="pila" value="${esc(g.pila)}" autocomplete="off" required>
-        ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia] ? `<div style="display:flex; margin-top:6px; gap:6px; flex-wrap:wrap">
-          ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia].map(t=>
-            `<button type="button" class="mini sugerir-pila-patio" data-texto="${esc(t)}">${esc(t.trim())}</button>`).join('')}
-        </div>` : ''}
+      <div class="campo"><label>Pila *</label>${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia] ? `
+        <div class="pila-combo" id="pila-combo-patio">
+          <input type="text" name="pila" value="${esc(g.pila)}" autocomplete="off" required>
+          <button type="button" class="pila-combo-btn" title="Elegir tipo de pila" aria-label="Mostrar opciones de pila">▾</button>
+          <div class="pila-combo-menu">
+            ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia].map(t=>
+              `<button type="button" class="pila-combo-opt sugerir-pila-patio" data-texto="${esc(t)}">${esc(t.trim())}</button>`).join('')}
+          </div>
+        </div>` : `<input type="text" name="pila" value="${esc(g.pila)}" autocomplete="off" required>`}
       </div>
       <div class="campo"><label>Turno</label><input type="text" name="turno" value="${esc(g.turno)}"></div>
       <div class="campo"><label>Orden — correlativo</label>
@@ -5204,11 +5224,27 @@ function formularioPatio(indice, base){
   refrescarOrden();
 
   const inTon = $('#form-cuerpo').querySelector('[name=toneladasHumedas]');
-  // sugerencias "Skip"/"Rampa" en Mina Colombia, igual que en Alimentación
-  $('#form-cuerpo').querySelectorAll('.sugerir-pila-patio').forEach(b => b.addEventListener('click', ()=>{
-    const inPila = $('#form-cuerpo').querySelector('[name=pila]');
-    aplicarSugerenciaPila(inPila, b.dataset.texto);
-  }));
+  // lista desplegable integrada dentro del cajetín de Pila (Skip, Rampa, Mezclas, Rechazos, etc.)
+  const comboPila = $('#pila-combo-patio');
+  if(comboPila){
+    const inPila = comboPila.querySelector('[name=pila]');
+    const btnCombo = comboPila.querySelector('.pila-combo-btn');
+    const cerrarCombo = ()=> comboPila.classList.remove('abierto');
+    btnCombo.addEventListener('click', e=>{
+      e.stopPropagation();
+      comboPila.classList.toggle('abierto');
+    });
+    inPila.addEventListener('focus', ()=>{ if(!inPila.value.trim()) comboPila.classList.add('abierto'); });
+    inPila.addEventListener('keydown', e=>{ if(e.key === 'Escape') cerrarCombo(); });
+    comboPila.querySelectorAll('.sugerir-pila-patio').forEach(b => b.addEventListener('click', e=>{
+      e.stopPropagation();
+      aplicarSugerenciaPila(inPila, b.dataset.texto);
+      cerrarCombo();
+    }));
+    $('#form-cuerpo').addEventListener('click', e=>{
+      if(!comboPila.contains(e.target)) cerrarCombo();
+    });
+  }
   $('#btn-agregar-codigo').addEventListener('click', ()=>{
     tbody.insertAdjacentHTML('beforeend', filaMuestra({}));
     engancharFilas(); calcularVivo();
