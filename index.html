@@ -98,19 +98,21 @@
   .planilla-puntuales .recup-val{background:#fff; font-weight:bold; font-size:16px; color:#111}
   .sidebar{
     position:fixed; left:0; top:0; bottom:0; width:96px; z-index:40;
-    background:#201c4e; display:flex; flex-direction:column; align-items:center;
+    background:#fff; border-right:1px solid #D6E4F5;
+    box-shadow:2px 0 12px rgba(24,95,165,.07);
+    display:flex; flex-direction:column; align-items:center;
     padding:22px 0; gap:6px; overflow-y:auto;
   }
   .sidebar-item{
     border:none; background:transparent; cursor:pointer;
     width:78px; padding:10px 4px; border-radius:14px;
     display:flex; flex-direction:column; align-items:center; gap:5px;
-    color:#b9b6de; font-size:11px; font-weight:600;
-    transition:background .12s ease, color .12s ease;
+    color:#475569; font-size:11px; font-weight:600;
+    transition:background .12s ease, color .12s ease, box-shadow .12s ease;
   }
   .sidebar-item svg{width:22px; height:22px; flex:0 0 auto}
-  .sidebar-item:hover{background:rgba(255,255,255,.08); color:#fff}
-  .sidebar-item.activo{background:#fff; color:#201c4e}
+  .sidebar-item:hover{background:#EAF2FC; color:#185FA5}
+  .sidebar-item.activo{background:#185FA5; color:#fff; box-shadow:0 4px 10px rgba(24,95,165,.28)}
   @media (min-width:761px){
     .menu{padding-left:136px}
     .modulo.activo{padding-left:96px}
@@ -120,8 +122,8 @@
   @media (max-width:760px){
     .sidebar{
       display:flex; transform:translateX(-100%); transition:transform .22s ease;
-      width:200px; z-index:90; box-shadow:2px 0 10px rgba(0,0,0,.25);
-      padding-top:68px;
+      width:200px; z-index:90; box-shadow:2px 0 12px rgba(24,95,165,.18);
+      padding:68px 10px 22px;
     }
     .sidebar.abierta{transform:translateX(0)}
     .sidebar-item{
@@ -130,8 +132,8 @@
     }
     .sidebar-toggle{
       display:flex; position:fixed; top:12px; left:12px; z-index:95;
-      width:40px; height:40px; border-radius:8px; border:none; background:#201c4e; color:#fff;
-      align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.3);
+      width:40px; height:40px; border-radius:8px; border:none; background:#185FA5; color:#fff;
+      align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 6px rgba(24,95,165,.3);
     }
     .sidebar-backdrop.visible{
       display:block; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:85;
