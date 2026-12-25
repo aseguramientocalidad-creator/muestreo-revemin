@@ -1419,16 +1419,22 @@ const nombreLinea = id => (LINEAS_ALIMENTACION.find(l => l.id === id) || {}).nom
 // entra a la planta en este registro)
 const PROCEDENCIAS_ALIMENT_EXTRA = ['RECHAZO DE CORREA', 'RECHAZO DE PATIO REVEMIN', 'ARENAS DE RESERVORIO REVEMIN'];
 
+const PILAS_ESPECIALES_COLOMBIA = ['Rechazo de Planta Caratal', 'Rechazo de Laboratorio Caratal'];
+const normalizarEspecialColombia = t => {
+  const k = String(t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return PILAS_ESPECIALES_COLOMBIA.find(x => x.toLowerCase() === k) || null;
+};
+
 // botones de inicio de texto que se sugieren en Número de pila, según la Procedencia elegida en
 // Alimentación, para que solo falte completar con lo que distingue a esa pila en particular
 const SUGERENCIAS_PILA_ALIMENT = {
-  'MINA COLOMBIA':   ['Skip ', 'Rampa ', 'Rampa Mezcla P-', 'Skip Mezcla P-'],
+  'MINA COLOMBIA':   ['Skip ', 'Rampa ', 'Rampa Mezcla P-', 'Skip Mezcla P-', 'Rechazo de Planta Caratal', 'Rechazo de Laboratorio Caratal'],
   'MINA SOSA MENDEZ': ['Mezcla P-'],
   'PEQUEÑA MINERIA': ['Arrime mezcla ', 'Arenas ', 'Primario ']
 };
 // mismas sugerencias, para el campo Pila del formulario de Patio (clave por id de procedencia)
 const SUGERENCIAS_PILA_PATIO = {
-  mina_colombia:   ['Skip ', 'Rampa ', 'Rampa Mezcla P-', 'Skip Mezcla P-'],
+  mina_colombia:   ['Skip ', 'Rampa ', 'Rampa Mezcla P-', 'Skip Mezcla P-', 'Rechazo de Planta Caratal', 'Rechazo de Laboratorio Caratal'],
   mina_sosa:       ['Mezcla P-'],
   pequena_mineria: ['Arrime mezcla ', 'Primario ', 'Arenas ']
 };
@@ -2000,8 +2006,8 @@ function validarCodigoPila(t, procedencia, silencioso){
     return null;
   }
   // nombre que no es Rampa/Skip (Ñuma, Espesador, Rechazos, etc.): tampoco se guarda todo en
-  // mayúsculas, se formatea igual que los nombres de alianza
-  return formatearAlianza(t);
+  // mayúsculas, se formatea igual que los nombres de alianza (respetando "de" en rechazos oficiales)
+  return normalizarEspecialColombia(t) || formatearAlianza(t);
 }
 
 async function leerPatioSinLimpiar(proc){
@@ -5147,7 +5153,7 @@ function formularioPatio(indice, base){
     <div class="rejilla">
       <div class="campo"><label>Fecha de ingreso *</label><input type="date" name="fecha" value="${esc(g.fecha)}" min="2000-01-01" max="2099-12-31" required></div>
       <div class="campo"><label>Pila *</label><input type="text" name="pila" value="${esc(g.pila)}" autocomplete="off" required>
-        ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia] ? `<div style="display:flex; margin-top:6px; gap:6px; flex-wrap:nowrap">
+        ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia] ? `<div style="display:flex; margin-top:6px; gap:6px; flex-wrap:wrap">
           ${SUGERENCIAS_PILA_PATIO[ESTADO.procedencia].map(t=>
             `<button type="button" class="mini sugerir-pila-patio" data-texto="${esc(t)}">${esc(t.trim())}</button>`).join('')}
         </div>` : ''}
@@ -5795,8 +5801,8 @@ $('#formulario').addEventListener('submit', async e=>{
         return;
       }else{
         // nombre que no es Rampa/Skip (Ñuma, Espesador, Rechazos, etc.): tampoco se guarda todo
-        // en mayúsculas, se formatea igual que los nombres de alianza
-        g.pila = formatearAlianza(t);
+        // en mayúsculas, se formatea igual que los nombres de alianza (respetando "de" en rechazos oficiales)
+        g.pila = normalizarEspecialColombia(t) || formatearAlianza(t);
       }
     }
     if(g.pila && ESTADO.procedencia === 'mina_sosa' && !/^\d+$/.test(g.pila)){
