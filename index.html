@@ -5178,7 +5178,16 @@ function formularioPatio(indice, base){
           </div>
         </div>` : `<input type="text" name="pila" value="${esc(g.pila)}" autocomplete="off" required>`}
       </div>
-      <div class="campo"><label>Turno</label><input type="text" name="turno" value="${esc(g.turno)}"></div>
+      <div class="campo"><label>Turno</label>
+        <div class="pila-combo" id="turno-combo-patio">
+          <input type="text" name="turno" value="${esc(g.turno)}" autocomplete="off">
+          <button type="button" class="pila-combo-btn" title="Elegir turno" aria-label="Mostrar opciones de turno">▾</button>
+          <div class="pila-combo-menu">
+            <button type="button" class="pila-combo-opt" data-texto="7/5">7/5</button>
+            <button type="button" class="pila-combo-opt" data-texto="5/7">5/7</button>
+          </div>
+        </div>
+      </div>
       <div class="campo"><label>Orden — correlativo</label>
         <div class="grupo-orden">
           <input type="text" id="orden-prefijo" class="prefijo" disabled>
@@ -5224,27 +5233,34 @@ function formularioPatio(indice, base){
   refrescarOrden();
 
   const inTon = $('#form-cuerpo').querySelector('[name=toneladasHumedas]');
-  // lista desplegable integrada dentro del cajetín de Pila (Skip, Rampa, Mezclas, Rechazos, etc.)
-  const comboPila = $('#pila-combo-patio');
-  if(comboPila){
-    const inPila = comboPila.querySelector('[name=pila]');
-    const btnCombo = comboPila.querySelector('.pila-combo-btn');
-    const cerrarCombo = ()=> comboPila.classList.remove('abierto');
+  // listas desplegables integradas dentro de los cajetines de Pila y Turno (todas las procedencias)
+  const combosPatio = [...$('#form-cuerpo').querySelectorAll('.pila-combo')];
+  const cerrarTodosCombos = excepto => combosPatio.forEach(c => { if(c !== excepto) c.classList.remove('abierto'); });
+  combosPatio.forEach(combo=>{
+    const inp = combo.querySelector('input');
+    const btnCombo = combo.querySelector('.pila-combo-btn');
+    const esPila = combo.id === 'pila-combo-patio';
     btnCombo.addEventListener('click', e=>{
       e.stopPropagation();
-      comboPila.classList.toggle('abierto');
+      const abrir = !combo.classList.contains('abierto');
+      cerrarTodosCombos(combo);
+      combo.classList.toggle('abierto', abrir);
     });
-    inPila.addEventListener('focus', ()=>{ if(!inPila.value.trim()) comboPila.classList.add('abierto'); });
-    inPila.addEventListener('keydown', e=>{ if(e.key === 'Escape') cerrarCombo(); });
-    comboPila.querySelectorAll('.sugerir-pila-patio').forEach(b => b.addEventListener('click', e=>{
+    inp.addEventListener('focus', ()=>{
+      cerrarTodosCombos(combo);
+      if(!inp.value.trim()) combo.classList.add('abierto');
+    });
+    inp.addEventListener('keydown', e=>{ if(e.key === 'Escape') combo.classList.remove('abierto'); });
+    combo.querySelectorAll('.pila-combo-opt').forEach(b => b.addEventListener('click', e=>{
       e.stopPropagation();
-      aplicarSugerenciaPila(inPila, b.dataset.texto);
-      cerrarCombo();
+      if(esPila) aplicarSugerenciaPila(inp, b.dataset.texto);
+      else{ inp.value = b.dataset.texto; inp.focus(); }
+      combo.classList.remove('abierto');
     }));
-    $('#form-cuerpo').addEventListener('click', e=>{
-      if(!comboPila.contains(e.target)) cerrarCombo();
-    });
-  }
+  });
+  $('#form-cuerpo').addEventListener('click', e=>{
+    if(!e.target.closest('.pila-combo')) cerrarTodosCombos(null);
+  });
   $('#btn-agregar-codigo').addEventListener('click', ()=>{
     tbody.insertAdjacentHTML('beforeend', filaMuestra({}));
     engancharFilas(); calcularVivo();
