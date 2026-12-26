@@ -1886,7 +1886,8 @@ function normalizarPilaArrime(pila){
   if(!/mezcla/i.test(t)) return pila;
   const m = t.match(/\d+/);
   if(!m) return pila;
-  const canon = 'Arrime mezcla ' + m[0];
+  const num = m[0].length < 3 ? m[0].padStart(3, '0') : m[0];
+  const canon = 'Arrime mezcla ' + num;
   return t === canon ? pila : canon;
 }
 
@@ -1898,8 +1899,9 @@ function normalizarPilaRampaSkip(pila){
   if(/mezcla/i.test(t)) return pila;
   const m = t.match(/\d+/);
   if(!m) return pila;
-  if(/rampa/i.test(t)) return 'Rampa ' + m[0];
-  if(/skip/i.test(t)) return 'Skip ' + m[0];
+  const num = m[0].length < 3 ? m[0].padStart(3, '0') : m[0];
+  if(/rampa/i.test(t)) return 'Rampa ' + num;
+  if(/skip/i.test(t)) return 'Skip ' + num;
   return pila;
 }
 
@@ -1990,7 +1992,7 @@ function validarCodigoPila(t, procedencia, silencioso){
     const tieneArrime = /arrime/i.test(t);
     if(tieneArrime){
       if(t === canon) return t;
-      if(t.toLowerCase() === canon.toLowerCase()) return canon; // solo difiere en mayúsculas/minúsculas: se corrige solo, sin molestar
+      if(t.toLowerCase() === canon.toLowerCase() || /^arrime\s+mezcla\s+\d+$/i.test(t)) return canon; // solo difiere en mayúsculas/minúsculas o ceros iniciales: se corrige solo
       alert(`El nombre de la pila debe escribirse como "${canon}".\n\nPor favor corrija el nombre e intente guardar de nuevo.`);
       return null;
     }
@@ -2012,7 +2014,7 @@ function validarCodigoPila(t, procedencia, silencioso){
   if((tieneRampa || tieneSkip) && numRS){
     const canon = normalizarPilaRampaSkip(t);
     if(t === canon) return t;
-    if(t.toLowerCase() === canon.toLowerCase()) return canon;
+    if(t.toLowerCase() === canon.toLowerCase() || /^(rampa|skip)\s+\d+$/i.test(t)) return canon;
     alert(`El nombre de la pila debe escribirse como "${canon}".\n\nPor favor corrija el nombre e intente guardar de nuevo.`);
     return null;
   }
@@ -5800,7 +5802,7 @@ $('#formulario').addEventListener('submit', async e=>{
         const tieneArrime = /arrime/i.test(t);
         if(tieneArrime){
           if(t !== canon){
-            if(t.toLowerCase() === canon.toLowerCase()) g.pila = canon; // solo difiere en mayúsculas/minúsculas: se corrige solo, sin molestar
+            if(t.toLowerCase() === canon.toLowerCase() || /^arrime\s+mezcla\s+\d+$/i.test(t)) g.pila = canon; // solo difiere en mayúsculas/minúsculas o ceros iniciales: se corrige solo
             else{
               alert(`El nombre de la pila debe escribirse como "${canon}".\n\nPor favor corrija el nombre e intente guardar de nuevo.`);
               return;
@@ -5841,7 +5843,7 @@ $('#formulario').addEventListener('submit', async e=>{
       if((tieneRampa || tieneSkip) && numRS){
         const canon = normalizarPilaRampaSkip(t);
         if(t !== canon){
-          if(t.toLowerCase() === canon.toLowerCase()) g.pila = canon; // solo difiere en mayúsculas/minúsculas: se corrige solo, sin molestar
+          if(t.toLowerCase() === canon.toLowerCase() || /^(rampa|skip)\s+\d+$/i.test(t)) g.pila = canon; // solo difiere en mayúsculas/minúsculas o ceros iniciales: se corrige solo
           else{
             alert(`El nombre de la pila debe escribirse como "${canon}".\n\nPor favor corrija el nombre e intente guardar de nuevo.`);
             return;
